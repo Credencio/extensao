@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "updatedAt": null,
+  "updatedAt": "2026-12-01T07:42:28.754Z",
   "site": {
     "title": "Diário do Extensionista",
-    "subtitle": "Painel de monitoria das actividades de extensão agrária — DINAE",
+    "subtitle": "Painel de monitoria das actividades de extensão agrária",
     "logo": "assets/emblema.png",
     "favicon": "assets/favicon.png",
     "primaryColor": "#1F5C45",
     "accentColor": "#E0A526",
     "background": "#F4F1EA",
-    "footerText": "Direcção Nacional de Extensão Agrária · Dados recolhidos via Survey123 / ArcGIS Online",
+    "footerText": "Direcção Nacional de Extensão · Dados recolhidos via Survey123 / ArcGIS Online",
     "showFilters": true,
     "showDataBadge": true,
     "reportLogo": "assets/emblema.png",
@@ -21,7 +21,7 @@
     }
   },
   "admin": {
-    "passwordHash": "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9"
+    "passwordHash": "e42dae5a9fde05fa2b1fe1ff2c81815319dfe3e3e7fcc83939c4fdc239e3705c"
   },
   "dataSource": {
     "mode": "auto",
@@ -81,12 +81,37 @@
     ]
   },
   "github": {
-    "owner": "",
-    "repo": "",
+    "owner": "credencio",
+    "repo": "extensao",
     "branch": "main",
     "path": "config.json"
   },
   "tabs": [
+    {
+      "id": "sobre",
+      "title": "Sobre",
+      "icon": "ℹ️",
+      "visible": true,
+      "widgets": [
+        {
+          "id": "w_ab1",
+          "type": "text",
+          "width": 7,
+          "title": "Sobre esta plataforma",
+          "html": "<p>O <b>Diário do Extensionista</b> é a ferramenta de registo diário das actividades dos extensionistas. Cada submissão pode incluir registos de produtores, organizações, CDR, reclamações e outros, que ficam ligados ao diário de origem.</p><p>Os dados são actualizados automaticamente a partir do ArcGIS Online.</p><ul><li>Fonte: Survey123 / ArcGIS Online</li><li>Actualização: automática</li></ul>"
+        },
+        {
+          "id": "w_ab2",
+          "type": "image",
+          "width": 5,
+          "title": "",
+          "src": "assets/emblema.png",
+          "caption": "República de Moçambique",
+          "height": 220,
+          "fit": "contain"
+        }
+      ]
+    },
     {
       "id": "visao",
       "title": "Visão geral",
@@ -196,26 +221,22 @@
             {
               "label": "Homens",
               "agg": "sum",
-              "field": "a2_h",
-              "color": "#1F4E79"
+              "field": "a2_h"
             },
             {
               "label": "Mulheres",
               "agg": "sum",
-              "field": "a2_m",
-              "color": "#B5446E"
+              "field": "a2_m"
             },
             {
               "label": "Jovens homens",
               "agg": "sum",
-              "field": "a2_jh",
-              "color": "#5B9BD5"
+              "field": "a2_jh"
             },
             {
               "label": "Jovens mulheres",
               "agg": "sum",
-              "field": "a2_jm",
-              "color": "#E89BB8"
+              "field": "a2_jm"
             }
           ]
         },
@@ -243,181 +264,6 @@
       "icon": "🌾",
       "visible": true,
       "widgets": [
-        {
-          "id": "w_pt",
-          "type": "text",
-          "width": 12,
-          "style": "plain",
-          "html": "<h3>Produtores assistidos pelos extensionistas</h3><p>Desagregação por sexo e idade (jovens = 35 anos ou menos), a partir dos diários.</p>"
-        },
-        {
-          "id": "w_pa0",
-          "type": "kpi",
-          "width": 2,
-          "title": "Produtores assistidos",
-          "layer": 0,
-          "agg": "sum",
-          "icon": "👥",
-          "field": "a2_tot"
-        },
-        {
-          "id": "w_pa_h",
-          "type": "kpi",
-          "width": 2,
-          "title": "Homens (+35)",
-          "layer": 0,
-          "agg": "sum",
-          "icon": "👨🏾",
-          "field": "a2_h",
-          "color": "#1F4E79"
-        },
-        {
-          "id": "w_pa_m",
-          "type": "kpi",
-          "width": 2,
-          "title": "Mulheres (+35)",
-          "layer": 0,
-          "agg": "sum",
-          "icon": "👩🏾",
-          "field": "a2_m",
-          "color": "#B5446E"
-        },
-        {
-          "id": "w_pa_jh",
-          "type": "kpi",
-          "width": 2,
-          "title": "Jovens homens (≤35)",
-          "layer": 0,
-          "agg": "sum",
-          "icon": "🧑🏾",
-          "field": "a2_jh",
-          "color": "#5B9BD5"
-        },
-        {
-          "id": "w_pa_jm",
-          "type": "kpi",
-          "width": 2,
-          "title": "Jovens mulheres (≤35)",
-          "layer": 0,
-          "agg": "sum",
-          "icon": "👧🏾",
-          "field": "a2_jm",
-          "color": "#E89BB8"
-        },
-        {
-          "id": "w_pa5",
-          "type": "kpi",
-          "width": 2,
-          "title": "Pessoas com deficiência",
-          "layer": 0,
-          "agg": "sum",
-          "icon": "♿",
-          "field": "a2_def",
-          "color": "#5C6B7A"
-        },
-        {
-          "id": "w_pa6",
-          "type": "chart",
-          "width": 4,
-          "height": 280,
-          "title": "Produtores assistidos por sexo",
-          "layer": 0,
-          "chartType": "doughnut",
-          "series": [
-            {
-              "label": "Masculino",
-              "agg": "sum",
-              "field": "a2_h+a2_jh",
-              "color": "#2F6EA8"
-            },
-            {
-              "label": "Feminino",
-              "agg": "sum",
-              "field": "a2_m+a2_jm",
-              "color": "#C2507A"
-            }
-          ]
-        },
-        {
-          "id": "w_pa7",
-          "type": "chart",
-          "width": 4,
-          "height": 280,
-          "title": "Produtores assistidos por sexo e idade",
-          "layer": 0,
-          "chartType": "bar",
-          "series": [
-            {
-              "label": "Homens (+35)",
-              "agg": "sum",
-              "field": "a2_h",
-              "color": "#1F4E79"
-            },
-            {
-              "label": "Mulheres (+35)",
-              "agg": "sum",
-              "field": "a2_m",
-              "color": "#B5446E"
-            },
-            {
-              "label": "Jovens homens (≤35)",
-              "agg": "sum",
-              "field": "a2_jh",
-              "color": "#5B9BD5"
-            },
-            {
-              "label": "Jovens mulheres (≤35)",
-              "agg": "sum",
-              "field": "a2_jm",
-              "color": "#E89BB8"
-            }
-          ]
-        },
-        {
-          "id": "w_pa8",
-          "type": "chart",
-          "width": 4,
-          "height": 280,
-          "title": "Produtores assistidos por mês e sexo",
-          "layer": 0,
-          "chartType": "stacked",
-          "series": [
-            {
-              "label": "Homens (+35)",
-              "agg": "sum",
-              "field": "a2_h",
-              "color": "#1F4E79"
-            },
-            {
-              "label": "Mulheres (+35)",
-              "agg": "sum",
-              "field": "a2_m",
-              "color": "#B5446E"
-            },
-            {
-              "label": "Jovens homens (≤35)",
-              "agg": "sum",
-              "field": "a2_jh",
-              "color": "#5B9BD5"
-            },
-            {
-              "label": "Jovens mulheres (≤35)",
-              "agg": "sum",
-              "field": "a2_jm",
-              "color": "#E89BB8"
-            }
-          ],
-          "groupBy": "data_actividade",
-          "dateBin": "month",
-          "sort": "label"
-        },
-        {
-          "id": "w_pt2",
-          "type": "text",
-          "width": 12,
-          "style": "plain",
-          "html": "<h3>Produtores registados (R1) e agregados familiares</h3>"
-        },
         {
           "id": "w_p1",
           "type": "kpi",
@@ -464,78 +310,6 @@
             }
           ],
           "icon": "🐄"
-        },
-        {
-          "id": "w_pg1",
-          "type": "chart",
-          "width": 4,
-          "height": 300,
-          "title": "Membros dos agregados por sexo e idade",
-          "layer": 1,
-          "chartType": "bar",
-          "series": [
-            {
-              "label": "Homens (+35)",
-              "agg": "sum",
-              "field": "r1_agr_h",
-              "color": "#1F4E79"
-            },
-            {
-              "label": "Mulheres (+35)",
-              "agg": "sum",
-              "field": "r1_agr_m",
-              "color": "#B5446E"
-            },
-            {
-              "label": "Jovens homens (≤35)",
-              "agg": "sum",
-              "field": "r1_agr_jh",
-              "color": "#5B9BD5"
-            },
-            {
-              "label": "Jovens mulheres (≤35)",
-              "agg": "sum",
-              "field": "r1_agr_jm",
-              "color": "#E89BB8"
-            }
-          ]
-        },
-        {
-          "id": "w_pg2",
-          "type": "chart",
-          "width": 8,
-          "height": 300,
-          "title": "Membros dos agregados por província e sexo",
-          "layer": 1,
-          "chartType": "hstacked",
-          "series": [
-            {
-              "label": "Homens (+35)",
-              "agg": "sum",
-              "field": "r1_agr_h",
-              "color": "#1F4E79"
-            },
-            {
-              "label": "Mulheres (+35)",
-              "agg": "sum",
-              "field": "r1_agr_m",
-              "color": "#B5446E"
-            },
-            {
-              "label": "Jovens homens (≤35)",
-              "agg": "sum",
-              "field": "r1_agr_jh",
-              "color": "#5B9BD5"
-            },
-            {
-              "label": "Jovens mulheres (≤35)",
-              "agg": "sum",
-              "field": "r1_agr_jm",
-              "color": "#E89BB8"
-            }
-          ],
-          "groupBy": "parent:provincia",
-          "sort": "value-desc"
         },
         {
           "id": "w_p5",
@@ -632,13 +406,10 @@
             "parent:provincia",
             "parent:distrito",
             "parent:nome_extensionista",
-            "r1_agr_h",
-            "r1_agr_m",
-            "r1_agr_jh",
-            "r1_agr_jm",
             "r1_agr_tot",
             "r1_area_explorada",
-            "r1_culturas"
+            "r1_culturas",
+            "r1_pecuario"
           ],
           "pageSize": 10
         }
@@ -651,176 +422,24 @@
       "visible": true,
       "widgets": [
         {
-          "id": "w_ft",
+          "id": "w_f1",
           "type": "kpi",
-          "width": 2,
-          "title": "Total de formados (todos os temas)",
+          "width": 3,
+          "title": "Formados em SAN / nutrição",
           "layer": 0,
           "agg": "sum",
-          "icon": "🎓",
-          "field": "c1_tot+c2_tot+c3_tot+c4_tot+c5_tot+c6_tot+c7_tot+c8_tot+c9_tot+c10_tot+c11_tot"
+          "field": "c1_tot",
+          "icon": "🥗"
         },
         {
-          "id": "w_fs_h",
+          "id": "w_f2",
           "type": "kpi",
-          "width": 2,
-          "title": "Homens (+35)",
+          "width": 3,
+          "title": "Formados em pragas e doenças",
           "layer": 0,
           "agg": "sum",
-          "icon": "👨🏾",
-          "field": "c1_h+c2_h+c3_h+c4_h+c5_h+c6_h+c7_h+c8_h+c9_h+c10_h+c11_h",
-          "color": "#1F4E79"
-        },
-        {
-          "id": "w_fs_m",
-          "type": "kpi",
-          "width": 2,
-          "title": "Mulheres (+35)",
-          "layer": 0,
-          "agg": "sum",
-          "icon": "👩🏾",
-          "field": "c1_m+c2_m+c3_m+c4_m+c5_m+c6_m+c7_m+c8_m+c9_m+c10_m+c11_m",
-          "color": "#B5446E"
-        },
-        {
-          "id": "w_fs_jh",
-          "type": "kpi",
-          "width": 2,
-          "title": "Jovens homens (≤35)",
-          "layer": 0,
-          "agg": "sum",
-          "icon": "🧑🏾",
-          "field": "c1_jh+c2_jh+c3_jh+c4_jh+c5_jh+c6_jh+c7_jh+c8_jh+c9_jh+c10_jh+c11_jh",
-          "color": "#5B9BD5"
-        },
-        {
-          "id": "w_fs_jm",
-          "type": "kpi",
-          "width": 2,
-          "title": "Jovens mulheres (≤35)",
-          "layer": 0,
-          "agg": "sum",
-          "icon": "👧🏾",
-          "field": "c1_jm+c2_jm+c3_jm+c4_jm+c5_jm+c6_jm+c7_jm+c8_jm+c9_jm+c10_jm+c11_jm",
-          "color": "#E89BB8"
-        },
-        {
-          "id": "w_fd",
-          "type": "kpi",
-          "width": 2,
-          "title": "Pessoas com deficiência",
-          "layer": 0,
-          "agg": "sum",
-          "icon": "♿",
-          "field": "c1_def+c2_def+c3_def+c4_def+c5_def+c6_def+c7_def+c8_def+c9_def+c10_def+c11_def",
-          "color": "#5C6B7A"
-        },
-        {
-          "id": "w_fc",
-          "type": "chart",
-          "width": 8,
-          "height": 440,
-          "title": "Participantes por tema de formação e sexo",
-          "layer": 0,
-          "chartType": "hstacked",
-          "series": [
-            {
-              "label": "Homens (+35)",
-              "agg": "sum",
-              "field": "{c}_h",
-              "color": "#1F4E79"
-            },
-            {
-              "label": "Mulheres (+35)",
-              "agg": "sum",
-              "field": "{c}_m",
-              "color": "#B5446E"
-            },
-            {
-              "label": "Jovens homens (≤35)",
-              "agg": "sum",
-              "field": "{c}_jh",
-              "color": "#5B9BD5"
-            },
-            {
-              "label": "Jovens mulheres (≤35)",
-              "agg": "sum",
-              "field": "{c}_jm",
-              "color": "#E89BB8"
-            }
-          ],
-          "categories": [
-            {
-              "label": "SAN / nutrição",
-              "key": "c1"
-            },
-            {
-              "label": "Salvaguardas sociais e ambientais",
-              "key": "c2"
-            },
-            {
-              "label": "Tema C3",
-              "key": "c3"
-            },
-            {
-              "label": "Agronegócio",
-              "key": "c4"
-            },
-            {
-              "label": "Género",
-              "key": "c5"
-            },
-            {
-              "label": "Pragas e doenças",
-              "key": "c6"
-            },
-            {
-              "label": "Compostagem",
-              "key": "c7"
-            },
-            {
-              "label": "Práticas agrícolas",
-              "key": "c8"
-            },
-            {
-              "label": "Tema C9",
-              "key": "c9"
-            },
-            {
-              "label": "Tema C10",
-              "key": "c10"
-            },
-            {
-              "label": "Tema C11",
-              "key": "c11"
-            }
-          ],
-          "categoryTitle": "Tema",
-          "subtitle": "Cada barra soma os participantes de todas as sessões do tema"
-        },
-        {
-          "id": "w_fm",
-          "type": "chart",
-          "width": 4,
-          "height": 440,
-          "title": "Formados por sexo",
-          "layer": 0,
-          "chartType": "doughnut",
-          "series": [
-            {
-              "label": "Masculino",
-              "agg": "sum",
-              "field": "c1_h+c1_jh+c2_h+c2_jh+c3_h+c3_jh+c4_h+c4_jh+c5_h+c5_jh+c6_h+c6_jh+c7_h+c7_jh+c8_h+c8_jh+c9_h+c9_jh+c10_h+c10_jh+c11_h+c11_jh",
-              "color": "#2F6EA8"
-            },
-            {
-              "label": "Feminino",
-              "agg": "sum",
-              "field": "c1_m+c1_jm+c2_m+c2_jm+c3_m+c3_jm+c4_m+c4_jm+c5_m+c5_jm+c6_m+c6_jm+c7_m+c7_jm+c8_m+c8_jm+c9_m+c9_jm+c10_m+c10_jm+c11_m+c11_jm",
-              "color": "#C2507A"
-            }
-          ],
-          "subtitle": "Todos os temas"
+          "field": "c6_tot",
+          "icon": "🐛"
         },
         {
           "id": "w_f3",
@@ -829,32 +448,8 @@
           "title": "Participantes em eventos",
           "layer": 0,
           "agg": "sum",
-          "icon": "🎪",
-          "field": "b3_tot"
-        },
-        {
-          "id": "w_f3m",
-          "type": "kpi",
-          "width": 3,
-          "title": "Mulheres em eventos",
-          "layer": 0,
-          "agg": "sum",
-          "icon": "👩🏾",
-          "field": "b3_m+b3_jm",
-          "color": "#C2507A",
-          "subtitle": "Mulheres + jovens mulheres"
-        },
-        {
-          "id": "w_f3j",
-          "type": "kpi",
-          "width": 3,
-          "title": "Jovens em eventos",
-          "layer": 0,
-          "agg": "sum",
-          "icon": "🧑🏾",
-          "field": "b3_jh+b3_jm",
-          "color": "#5B9BD5",
-          "subtitle": "Jovens homens + jovens mulheres"
+          "field": "b3_tot",
+          "icon": "🎪"
         },
         {
           "id": "w_f4",
@@ -870,37 +465,17 @@
           "type": "chart",
           "width": 6,
           "height": 300,
-          "title": "Participantes em eventos por tipo e sexo",
+          "title": "Participantes por tipo de evento",
           "layer": 0,
-          "chartType": "stacked",
+          "chartType": "bar",
+          "groupBy": "b3_tipo",
           "series": [
             {
-              "label": "Homens (+35)",
+              "label": "Participantes",
               "agg": "sum",
-              "field": "b3_h",
-              "color": "#1F4E79"
-            },
-            {
-              "label": "Mulheres (+35)",
-              "agg": "sum",
-              "field": "b3_m",
-              "color": "#B5446E"
-            },
-            {
-              "label": "Jovens homens (≤35)",
-              "agg": "sum",
-              "field": "b3_jh",
-              "color": "#5B9BD5"
-            },
-            {
-              "label": "Jovens mulheres (≤35)",
-              "agg": "sum",
-              "field": "b3_jm",
-              "color": "#E89BB8"
+              "field": "b3_tot"
             }
-          ],
-          "groupBy": "b3_tipo",
-          "sort": "value-desc"
+          ]
         },
         {
           "id": "w_f6",
@@ -951,10 +526,6 @@
             "b1_anfitriao",
             "b1_cultura_tec",
             "b1_area",
-            "b1_h",
-            "b1_m",
-            "b1_jh",
-            "b1_jm",
             "b1_tot",
             "parent:provincia"
           ],
@@ -971,7 +542,7 @@
         {
           "id": "w_o1",
           "type": "kpi",
-          "width": 2,
+          "width": 4,
           "title": "Organizações registadas",
           "layer": 8,
           "agg": "count",
@@ -980,119 +551,27 @@
         {
           "id": "w_o2",
           "type": "kpi",
-          "width": 2,
-          "title": "Total de membros",
-          "layer": 8,
-          "agg": "sum",
-          "icon": "👥",
-          "field": "r2_tot"
-        },
-        {
-          "id": "w_os_h",
-          "type": "kpi",
-          "width": 2,
-          "title": "Homens (+35)",
-          "layer": 8,
-          "agg": "sum",
-          "icon": "👨🏾",
-          "field": "r2_h",
-          "color": "#1F4E79"
-        },
-        {
-          "id": "w_os_m",
-          "type": "kpi",
-          "width": 2,
-          "title": "Mulheres (+35)",
-          "layer": 8,
-          "agg": "sum",
-          "icon": "👩🏾",
-          "field": "r2_m",
-          "color": "#B5446E"
-        },
-        {
-          "id": "w_os_jh",
-          "type": "kpi",
-          "width": 2,
-          "title": "Jovens homens (≤35)",
-          "layer": 8,
-          "agg": "sum",
-          "icon": "🧑🏾",
-          "field": "r2_jh",
-          "color": "#5B9BD5"
-        },
-        {
-          "id": "w_os_jm",
-          "type": "kpi",
-          "width": 2,
-          "title": "Jovens mulheres (≤35)",
-          "layer": 8,
-          "agg": "sum",
-          "icon": "👧🏾",
-          "field": "r2_jm",
-          "color": "#E89BB8"
-        },
-        {
-          "id": "w_om",
-          "type": "chart",
           "width": 4,
-          "height": 300,
-          "title": "Membros por sexo",
+          "title": "Membros das organizações",
           "layer": 8,
-          "chartType": "doughnut",
-          "series": [
-            {
-              "label": "Masculino",
-              "agg": "sum",
-              "field": "r2_h+r2_jh",
-              "color": "#2F6EA8"
-            },
-            {
-              "label": "Feminino",
-              "agg": "sum",
-              "field": "r2_m+r2_jm",
-              "color": "#C2507A"
-            }
-          ]
+          "agg": "sum",
+          "field": "r2_tot",
+          "icon": "👥"
         },
         {
-          "id": "w_oi",
-          "type": "chart",
+          "id": "w_o3",
+          "type": "kpi",
           "width": 4,
-          "height": 300,
-          "title": "Membros por sexo e idade",
-          "layer": 8,
-          "chartType": "bar",
-          "series": [
-            {
-              "label": "Homens (+35)",
-              "agg": "sum",
-              "field": "r2_h",
-              "color": "#1F4E79"
-            },
-            {
-              "label": "Mulheres (+35)",
-              "agg": "sum",
-              "field": "r2_m",
-              "color": "#B5446E"
-            },
-            {
-              "label": "Jovens homens (≤35)",
-              "agg": "sum",
-              "field": "r2_jh",
-              "color": "#5B9BD5"
-            },
-            {
-              "label": "Jovens mulheres (≤35)",
-              "agg": "sum",
-              "field": "r2_jm",
-              "color": "#E89BB8"
-            }
-          ]
+          "title": "Valor poupado em grupos (MZN)",
+          "layer": 0,
+          "agg": "sum",
+          "field": "d6_valor",
+          "icon": "💰"
         },
         {
           "id": "w_o4",
           "type": "chart",
-          "width": 4,
+          "width": 6,
           "height": 300,
           "title": "Estado de funcionamento das organizações",
           "layer": 8,
@@ -1106,93 +585,9 @@
           ]
         },
         {
-          "id": "w_ot",
-          "type": "chart",
-          "width": 6,
-          "height": 300,
-          "title": "Membros por tipo de organização e sexo",
-          "layer": 8,
-          "chartType": "hstacked",
-          "series": [
-            {
-              "label": "Homens (+35)",
-              "agg": "sum",
-              "field": "r2_h",
-              "color": "#1F4E79"
-            },
-            {
-              "label": "Mulheres (+35)",
-              "agg": "sum",
-              "field": "r2_m",
-              "color": "#B5446E"
-            },
-            {
-              "label": "Jovens homens (≤35)",
-              "agg": "sum",
-              "field": "r2_jh",
-              "color": "#5B9BD5"
-            },
-            {
-              "label": "Jovens mulheres (≤35)",
-              "agg": "sum",
-              "field": "r2_jm",
-              "color": "#E89BB8"
-            }
-          ],
-          "groupBy": "r2_tipo",
-          "sort": "value-desc"
-        },
-        {
-          "id": "w_op",
-          "type": "chart",
-          "width": 6,
-          "height": 300,
-          "title": "Membros por província e sexo",
-          "layer": 8,
-          "chartType": "hstacked",
-          "series": [
-            {
-              "label": "Homens (+35)",
-              "agg": "sum",
-              "field": "r2_h",
-              "color": "#1F4E79"
-            },
-            {
-              "label": "Mulheres (+35)",
-              "agg": "sum",
-              "field": "r2_m",
-              "color": "#B5446E"
-            },
-            {
-              "label": "Jovens homens (≤35)",
-              "agg": "sum",
-              "field": "r2_jh",
-              "color": "#5B9BD5"
-            },
-            {
-              "label": "Jovens mulheres (≤35)",
-              "agg": "sum",
-              "field": "r2_jm",
-              "color": "#E89BB8"
-            }
-          ],
-          "groupBy": "parent:provincia",
-          "sort": "value-desc"
-        },
-        {
-          "id": "w_o3",
-          "type": "kpi",
-          "width": 4,
-          "title": "Valor poupado em grupos (MZN)",
-          "layer": 0,
-          "agg": "sum",
-          "field": "d6_valor",
-          "icon": "💰"
-        },
-        {
           "id": "w_o5",
           "type": "chart",
-          "width": 8,
+          "width": 6,
           "height": 300,
           "title": "Produtores que comercializaram, por produto",
           "layer": 0,
@@ -1218,10 +613,6 @@
             "r2_tipo",
             "r2_comunidade",
             "parent:provincia",
-            "r2_h",
-            "r2_m",
-            "r2_jh",
-            "r2_jm",
             "r2_tot",
             "r2_estado",
             "r2_estagio"
@@ -1321,31 +712,6 @@
             "parent:data_actividade"
           ],
           "pageSize": 10
-        }
-      ]
-    },
-    {
-      "id": "sobre",
-      "title": "Sobre",
-      "icon": "ℹ️",
-      "visible": true,
-      "widgets": [
-        {
-          "id": "w_ab1",
-          "type": "text",
-          "width": 7,
-          "title": "Sobre esta plataforma",
-          "html": "<p>O <b>Diário do Extensionista</b> é a ferramenta de registo diário das actividades dos extensionistas. Cada submissão pode incluir registos de produtores, organizações, CDR, reclamações e outros, que ficam ligados ao diário de origem.</p><p>Os dados são actualizados automaticamente a partir do ArcGIS Online.</p><ul><li>Fonte: Survey123 / ArcGIS Online</li><li>Actualização: automática</li></ul>"
-        },
-        {
-          "id": "w_ab2",
-          "type": "image",
-          "width": 5,
-          "title": "",
-          "src": "assets/emblema.png",
-          "caption": "República de Moçambique",
-          "height": 220,
-          "fit": "contain"
         }
       ]
     }
