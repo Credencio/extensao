@@ -528,6 +528,26 @@
     body.appendChild(card('Relatório PDF', 'Logótipo que aparece na capa do relatório.', fld('Logótipo do relatório', imagePicker(s, 'reportLogo', c, 600))));
     body.appendChild(card('Cores', 'As cores aplicam-se ao cabeçalho, indicadores e realces.',
       row(fld('Cor principal', colorIn(s, 'primaryColor', '#1F5C45', c)), fld('Cor de destaque', colorIn(s, 'accentColor', '#E0A526', c)), fld('Fundo da página', colorIn(s, 'background', '#F4F1EA', c)))));
+    // paleta dos gráficos
+    if (!s.paletteName) s.paletteName = 'verde';
+    const swatches = () => h('div', { class: 'swatches' }, U.palette.map(col => h('i', { style: { background: col }, title: col })));
+    const palBox = h('div');
+    const drawPal = () => {
+      U.setTheme(s); palBox.innerHTML = '';
+      palBox.appendChild(swatches());
+      if (s.paletteName === 'custom') {
+        if (!s.chartPalette || !s.chartPalette.length) s.chartPalette = U.PALETTES.verde.slice();
+        const ed = h('div', { class: 'swatches edit' });
+        s.chartPalette.forEach((col, i) => { const inp = h('input', { type: 'color', value: col }); inp.oninput = () => { s.chartPalette[i] = inp.value; }; inp.onchange = () => { c(); drawPal(); }; ed.appendChild(inp); });
+        palBox.appendChild(h('p', { class: 'help', text: 'Clique numa cor para a alterar (pela ordem em que são usadas nos gráficos e no mapa).' }));
+        palBox.appendChild(ed);
+      }
+    };
+    body.appendChild(card('Cores dos gráficos', 'Paleta usada nos gráficos, mapas e indicadores. Na paleta verde, homens aparecem em tons de verde e mulheres em tons de areia/creme; jovens em tons mais claros.',
+      fld('Paleta', sel(Object.entries(U.PALETTE_NAMES), s.paletteName, v => { s.paletteName = v; c(); drawPal(); })),
+      palBox,
+      chk('Converter para esta paleta as cores definidas em cada gráfico (ex.: azuis e rosas antigos)', Object.assign(s, { remapColors: s.remapColors !== false }), 'remapColors', () => { c(); drawPal(); })));
+    drawPal();
     body.appendChild(card('Rodapé e opções', null,
       fld('Texto do rodapé (aceita HTML)', tInput(s, 'footerText', { multiline: true, onChange: c })),
       chk('Mostrar barra de filtros', s, 'showFilters', c),
@@ -815,6 +835,7 @@
 
   async function open() {
     U.$('#app').hidden = false;
+    U.setTheme(CFG.site);
     document.documentElement.style.setProperty('--primary', CFG.site.primaryColor || '#1F5C45');
     U.$('#sec-body').innerHTML = '<div class="loading"><div class="spinner"></div>A carregar estrutura dos dados…</div>';
     await DS.load(CFG);

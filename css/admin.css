@@ -120,3 +120,7 @@ code { background: #EEF1EF; padding: 1px 5px; border-radius: 4px; font-size: .85
   .side-foot { margin: 0; flex-direction: row; }
   .preview { height: 80vh; }
 }
+
+.swatches { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.swatches i { width: 30px; height: 30px; border-radius: 8px; display: block; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+.swatches.edit input[type=color] { width: 34px; height: 34px; padding: 2px; border: 1px solid #D3D8D4; border-radius: 8px; background: #fff; cursor: pointer; }

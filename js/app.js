@@ -26,6 +26,7 @@
   }
 
   function applyTheme(s) {
+    U.setTheme(s);
     const root = document.documentElement.style;
     root.setProperty('--primary', s.primaryColor || '#1F5C45');
     root.setProperty('--accent', s.accentColor || '#E0A526');

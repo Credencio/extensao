@@ -267,9 +267,9 @@
               rowW.forEach((kw, j) => {
                 const x = M + j * (bw + gap);
                 page.drawRectangle({ x, y: y - bh, width: bw, height: bh, color: rgb(0.975, 0.97, 0.955), borderColor: line, borderWidth: 0.8 });
-                page.drawRectangle({ x, y: y - bh, width: 3, height: bh, color: kw.color ? rgb.apply(null, hexRgb(kw.color)) : prim });
+                page.drawRectangle({ x, y: y - bh, width: 3, height: bh, color: kw.color ? rgb.apply(null, hexRgb(U.col(kw.color))) : prim });
                 const v = DS.layers[kw.layer] ? W.kpiText(kw, W.kpiValue(kw)) : '—';
-                page.drawText(fit(v, FB, vs, bw - 14), { x: x + 9, y: y - 24, size: vs, font: FB, color: kw.color ? rgb.apply(null, hexRgb(kw.color)) : prim });
+                page.drawText(fit(v, FB, vs, bw - 14), { x: x + 9, y: y - 24, size: vs, font: FB, color: kw.color ? rgb.apply(null, hexRgb(U.readable(U.col(kw.color)))) : prim });
                 wrap(kw.title || '', F, per === 6 ? 7 : 8, bw - 14).slice(0, 2).forEach((l, n) => page.drawText(l, { x: x + 9, y: y - 36 - n * 8.5, size: per === 6 ? 7 : 8, font: F, color: muted }));
               });
               y -= bh + 10;

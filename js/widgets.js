@@ -199,7 +199,8 @@
   W.kpiText = function (w, v) { return (w.prefix || '') + U.fmtNumber(v, w.decimals != null && w.decimals !== '' ? +w.decimals : (w.agg === 'avg' ? 1 : 0)) + (w.suffix || ''); };
   function kpi(el, w) {
     const body = frame(el, Object.assign({}, w, { title: '', subtitle: '' }));
-    el.style.setProperty('--kpi-color', w.color || 'var(--primary)');
+    el.style.setProperty('--kpi-color', U.col(w.color) || 'var(--primary)');
+    el.style.setProperty('--kpi-text', U.readable(U.col(w.color)) || 'var(--primary)');
     function update() {
       if (noLayer(body, w)) return;
       const v = W.kpiValue(w);
@@ -221,12 +222,12 @@
       const cats = w.categories.filter(c => c && c.key);
       return {
         labels: cats.map(c => c.label || c.key),
-        datasets: series.map((s, i) => ({ label: s.label || W.AGGS[s.agg], color: s.color || U.palette[i % U.palette.length],
+        datasets: series.map((s, i) => ({ label: s.label || W.AGGS[s.agg], color: U.col(s.color) || U.palette[i % U.palette.length],
           data: cats.map(c => { const v = DS.aggregate(rows, s.agg, (s.field || '').split('{c}').join(c.key)); return v == null ? null : +(+v).toFixed(2); }) }))
       };
     }
     if (!w.groupBy) {
-      return { labels: series.map(s => s.label || DS.fieldLabel(w.layer, s.field)), datasets: [{ label: w.title || 'Valor', data: series.map(s => { const v = DS.aggregate(rows, s.agg, s.field); return v == null ? null : +(+v).toFixed(2); }), colors: series.map((s, i) => s.color || U.palette[i % U.palette.length]) }], perCategory: true };
+      return { labels: series.map(s => s.label || DS.fieldLabel(w.layer, s.field)), datasets: [{ label: w.title || 'Valor', data: series.map(s => { const v = DS.aggregate(rows, s.agg, s.field); return v == null ? null : +(+v).toFixed(2); }), colors: series.map((s, i) => U.col(s.color) || U.palette[i % U.palette.length]) }], perCategory: true };
     }
     const g = DS.group(rows, w.layer, w.groupBy, { dateBin: w.dateBin, splitMulti: w.splitMulti !== false });
     let keys = Array.from(g.map.keys());
@@ -249,7 +250,7 @@
     const datasets = series.map((s, i) => {
       const data = keys.map(k => { const v = val(k, s); return v == null ? null : +(+v).toFixed(2); });
       if (others) data.push(others[i]);
-      return { label: s.label || DS.fieldLabel(w.layer, s.field) || W.AGGS[s.agg], data, color: s.color || U.palette[i % U.palette.length] };
+      return { label: s.label || DS.fieldLabel(w.layer, s.field) || W.AGGS[s.agg], data, color: U.col(s.color) || U.palette[i % U.palette.length] };
     });
     return { labels, datasets, keys: rawKeys };
   };
@@ -385,7 +386,7 @@
     const keys = Array.from(counts.keys()).sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, 'pt'));
     const colors = {};
     const fixed = w.colors || {};
-    keys.forEach((k, i) => { colors[k] = fixed[k] || (w.colorBy ? U.palette[i % U.palette.length] : (w.color || '#2E7D5B')); });
+    keys.forEach((k, i) => { colors[k] = U.col(fixed[k]) || (w.colorBy ? U.palette[i % U.palette.length] : (U.col(w.color) || U.palette[0])); });
     return { rows, keys, counts, colors };
   };
 

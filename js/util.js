@@ -137,7 +137,44 @@
     return cfg;
   };
 
-  U.palette = ['#2E7D5B', '#E0A526', '#3A6EA5', '#C8553D', '#7B5EA7', '#4BA3A3', '#8C6D46', '#D17FA8', '#6B8E23', '#5C6B7A', '#F28C28', '#1F4E79'];
+  /* ---------- paletas dos gráficos ---------- */
+  U.PALETTES = {
+    verde: ['#1F5C45', '#8DB596', '#C2A878', '#5F6F68', '#3F8A63', '#DCCDA6', '#2E3F38', '#A9B5AD', '#8C7B58', '#BFD8C3', '#6E8F4E', '#9C9C8A'],
+    original: ['#2E7D5B', '#E0A526', '#3A6EA5', '#C8553D', '#7B5EA7', '#4BA3A3', '#8C6D46', '#D17FA8', '#6B8E23', '#5C6B7A', '#F28C28', '#1F4E79']
+  };
+  U.PALETTE_NAMES = { verde: 'Verdes, cinzentos e cremes (recomendada)', original: 'Colorida (original)', custom: 'Personalizada' };
+  // cores por sexo/idade na paleta verde: homens em verdes, mulheres em areias/cremes
+  U.SEX_COLORS = { h: '#1F5C45', jh: '#8DB596', m: '#A88A52', jm: '#DCCDA6', masc: '#2E6B50', fem: '#B89A62', other: '#5F6F68' };
+  // conversão das cores antigas (azuis, rosas…) definidas em cada gráfico para a paleta actual
+  const REMAP = {
+    '#1F4E79': 'h', '#5B9BD5': 'jh', '#B5446E': 'm', '#E89BB8': 'jm', '#2F6EA8': 'masc', '#C2507A': 'fem', '#5C6B7A': 'other'
+  };
+  U.palette = U.PALETTES.verde.slice();
+  U._remap = true;
+  U.setTheme = function (site) {
+    const s = site || {}, name = s.paletteName || 'verde';
+    U.palette = (name === 'custom' && s.chartPalette && s.chartPalette.length) ? s.chartPalette.slice() : (U.PALETTES[name] || U.PALETTES.verde).slice();
+    U._remap = name !== 'original' && s.remapColors !== false;
+  };
+  /* versão escura de uma cor clara, para texto legível sobre branco */
+  U.readable = function (c) {
+    if (!c || c[0] !== '#') return c;
+    const h = c.length === 4 ? c.replace(/#(.)(.)(.)/, '#$1$1$2$2$3$3') : c;
+    const n = parseInt(h.slice(1, 7), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+    const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    if (lum < 0.5) return c;
+    const k = Math.min(0.62, (lum - 0.35) * 1.1); // escurece mantendo o tom
+    const d = (v) => Math.round(v * (1 - k));
+    return '#' + [d(r), d(g), d(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+  };
+
+  U.col = function (c) {
+    if (!c || !U._remap) return c;
+    const k = String(c).toUpperCase();
+    if (REMAP[k]) return U.SEX_COLORS[REMAP[k]];
+    const i = U.PALETTES.original.indexOf(k);
+    return i >= 0 ? U.palette[i % U.palette.length] : c;
+  };
 
   global.U = U;
 })(window);

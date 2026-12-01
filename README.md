@@ -63,6 +63,13 @@ produtores, organizações e reclamações ligados aos mesmos diários.
 - O relatório PDF e o Excel respeitam as selecções activas.
 - Na gestão, cada gráfico tem a opção "Clicar neste gráfico filtra os outros" (ligada por omissão).
 
+## Cores dos gráficos
+
+Por omissão os gráficos usam uma paleta de **verdes, cinzentos e cremes**. Na desagregação por sexo:
+homens em verde escuro, jovens homens em verde-salva, mulheres em areia/ocre e jovens mulheres em creme.
+Na gestão → *Aparência e textos* → **Cores dos gráficos** pode escolher a paleta colorida original ou criar uma
+personalizada. As cores antigas definidas em cada gráfico (azuis e rosas) são convertidas automaticamente.
+
 ## Desagregação por sexo e idade
 
 Os formulários registam participantes em quatro grupos: homens e mulheres com mais de 35 anos, e jovens homens e

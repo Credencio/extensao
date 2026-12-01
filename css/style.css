@@ -88,8 +88,8 @@ a { color: var(--primary); }
 /* KPI */
 .w-kpi { flex-direction: row; }
 .w-kpi .w-body { display: flex; align-items: center; gap: 14px; }
-.kpi-icon { font-size: 1.6rem; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px; background: color-mix(in srgb, var(--kpi-color) 12%, #fff); flex-shrink: 0; }
-.kpi-value { font-family: var(--display); font-size: 2rem; font-weight: 700; line-height: 1.05; color: var(--kpi-color); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.kpi-icon { font-size: 1.6rem; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px; background: color-mix(in srgb, var(--kpi-color) 22%, #fff); flex-shrink: 0; }
+.kpi-value { font-family: var(--display); font-size: 2rem; font-weight: 700; line-height: 1.05; color: var(--kpi-text, var(--kpi-color)); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .kpi-suffix { font-size: 1rem; font-weight: 600; margin-left: 2px; }
 .kpi-title { font-size: .86rem; color: var(--muted); margin-top: 4px; font-weight: 500; }
 .kpi-sub { font-size: .76rem; color: var(--muted); opacity: .8; }
