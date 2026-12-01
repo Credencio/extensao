@@ -11,6 +11,7 @@
   const desag = (p, totLabel) => [f(p + '_h', 'i', 'Homens (+35)'), f(p + '_m', 'i', 'Mulheres (+35)'), f(p + '_jh', 'i', 'Jovens homens (≤35)'), f(p + '_jm', 'i', 'Jovens mulheres (≤35)'), f(p + '_tot', 'i', totLabel || 'Total')];
 
   const PROV = [['Cidade de Maputo', 'Maputo Cidade'], ['Maputo', 'Maputo província'], ['Gaza', 'Gaza'], ['Inhambane', 'Inhambane'], ['Sofala', 'Sofala'], ['Manica', 'Manica'], ['Tete', 'Tete'], ['Zambezia', 'Zambézia'], ['Nampula', 'Nampula'], ['Niassa', 'Niassa'], ['Cabo delgado', 'Cabo Delgado']];
+  const TEMAS = [['c1', 'SAN / nutrição'], ['c2', 'Salvaguardas sociais e ambientais'], ['c3', 'Tema C3'], ['c4', 'Agronegócio'], ['c5', 'Género'], ['c6', 'Pragas e doenças'], ['c7', 'Compostagem'], ['c8', 'Práticas agrícolas'], ['c9', 'Tema C9'], ['c10', 'Tema C10'], ['c11', 'Tema C11']];
   const CULT = ['Arroz', 'Feijão_Boer', 'Feijão_Nhemba', 'Feijão_Vulgar', 'Gergelim', 'Amendoim', 'Girassol', 'Mapira', 'Mandioca', 'Milho', 'Soja', 'Tomate', 'Batata_doce', 'Cebola', 'Couve', 'Repolho'];
 
   const SCHEMA = [
@@ -29,9 +30,9 @@
         f('a4_area', 'd', 'Área das machambas acompanhadas (ha)'),
         f('i1_surto', 's', 'Observou surto de praga/doença?', SN), f('i1_praga', 's', 'Praga ou doença'), f('i1_cultura', 's', 'Cultura afectada', CULT), f('i1_area', 'd', 'Área afectada (ha)'),
         f('i2_info', 's', 'Alertas do tempo e clima?', SN), f('i2_tot', 'i', 'Produtores com alertas climáticos'),
-        f('b3_realizou', 's', 'Realizou evento?', SN), f('b3_tipo', 's', 'Tipo de evento', [['dia_campo', 'Dia de campo'], ['demo_metodo', 'Demonstração de método'], ['feira', 'Feira']]), f('b3_tot', 'i', 'Participantes no evento'),
+        f('b3_realizou', 's', 'Realizou evento?', SN), f('b3_tipo', 's', 'Tipo de evento', [['dia_campo', 'Dia de campo'], ['demo_metodo', 'Demonstração de método'], ['feira', 'Feira']]), ...desag('b3', 'Participantes no evento'), f('b3_def', 'i', 'Pessoas com deficiência (eventos)'),
         f('b4_cultura', 's', 'Cultura (rendimento CDR)', CULT), f('b4_cdr', 'd', 'Rendimento no CDR (kg/ha)'), f('b4_habitual', 'd', 'Rendimento prática habitual (kg/ha)'),
-        f('c_temas', 's', 'Temas de formação')], desag('c1', 'Formados em SAN/nutrição'), desag('c6', 'Formados em pragas'), desag('c7', 'Formados em compostagem'), [
+        f('c_temas', 's', 'Temas de formação')], ...TEMAS.map(t => desag(t[0], 'Total').concat([f(t[0] + '_def', 'i', 'Pessoas com deficiência'), f(t[0] + '_novos', 'i', 'Novos participantes')])), [
         f('c7_composteiras', 'i', 'Produtores com composteira'),
         f('d1_formou', 's', 'Formou nova OP?', SN), f('d6_apoiou', 's', 'Apoiou grupo de poupança?', SN), f('d6_tot', 'i', 'Membros de grupos de poupança'), f('d6_valor', 'd', 'Valor poupado (MZN)'),
         f('e1_venda', 's', 'Produtores comercializaram?', SN), f('e1_tot', 'i', 'Produtores que venderam'), f('e1_produto', 's', 'Produto vendido'), f('e1_quantidade', 'd', 'Quantidade vendida'),
@@ -152,11 +153,12 @@
       if (a.a3_reuniao === 'Sim') a.a3_tot = ri(8, 60);
       if (a.i1_surto === 'Sim') { a.i1_praga = pick(PRAGAS); a.i1_cultura = pick(CULT); a.i1_area = rf(0.2, 12); }
       if (a.i2_info === 'Sim') a.i2_tot = ri(5, 80);
-      if (a.b3_realizou === 'Sim') { a.b3_tipo = pick(['dia_campo', 'dia_campo', 'demo_metodo', 'feira']); a.b3_tot = ri(10, 120); }
+      if (a.b3_realizou === 'Sim') { a.b3_tipo = pick(['dia_campo', 'dia_campo', 'demo_metodo', 'feira']); putDes(a, 'b3', ri(10, 120)); a.b3_def = ri(0, 3); }
       if (r() < 0.3) { a.b4_cultura = pick(['Milho', 'Feijão_Nhemba', 'Arroz', 'Soja', 'Amendoim']); a.b4_habitual = rf(500, 1400, 0); a.b4_cdr = Math.round(a.b4_habitual * rf(1.2, 2.4)); }
-      if (r() < 0.4) { a.c_temas = 'SAN,pragas'; putDes(a, 'c1', ri(5, 40)); }
-      if (r() < 0.3) putDes(a, 'c6', ri(5, 35));
-      if (r() < 0.25) { putDes(a, 'c7', ri(5, 30)); a.c7_composteiras = ri(0, 10); }
+      const temas = [];
+      TEMAS.forEach((t, k) => { if (r() < [0.4, 0.15, 0.1, 0.2, 0.15, 0.3, 0.25, 0.25, 0.08, 0.06, 0.05][k]) { temas.push(t[0]); putDes(a, t[0], ri(5, 40)); a[t[0] + '_def'] = ri(0, 2); a[t[0] + '_novos'] = ri(0, Math.floor(a[t[0] + '_tot'] / 2)); } });
+      if (temas.length) a.c_temas = temas.join(',');
+      if (a.c7_tot) a.c7_composteiras = ri(0, 10);
       if (a.d6_apoiou === 'Sim') { a.d6_tot = ri(10, 30); a.d6_valor = ri(2, 60) * 500; }
       if (a.e1_venda === 'Sim') { a.e1_tot = ri(2, 25); a.e1_produto = pick(['Milho', 'Feijão', 'Gergelim', 'Tomate', 'Amendoim']); a.e1_unidade = pick(['Kg', 'Sacos_de_50kg']); a.e1_quantidade = ri(20, 900); a.e1_preco = a.e1_unidade === 'Kg' ? ri(15, 80) : ri(900, 2800); }
       if (a.f1_adopcao === 'Sim') { a.f1_tot = ri(2, 30); a.f2_area = rf(0.5, 20); }

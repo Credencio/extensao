@@ -104,7 +104,7 @@
   W.tableData = function (w) {
     if (w.type === 'chart') {
       const d = W.chartData(w);
-      const first = w.groupBy ? DS.fieldLabel(w.layer, w.groupBy) : 'Indicador';
+      const first = w.groupBy ? DS.fieldLabel(w.layer, w.groupBy) : (w.categoryTitle || (w.categories && w.categories.length ? 'Categoria' : 'Indicador'));
       if (d.perCategory) return { columns: [first, 'Valor'], rows: d.labels.map((l, i) => [l, d.datasets[0].data[i]]) };
       return { columns: [first].concat(d.datasets.map(s => s.label)), rows: d.labels.map((l, i) => [l].concat(d.datasets.map(s => s.data[i]))) };
     }
@@ -214,8 +214,17 @@
 
   /* ---------- gráfico ---------- */
   W.chartData = function (w) {
-    const rows = DS.rows(w.layer, w.where);
+    const rows = DS.rows(w.layer, w.where, false, w.id);
     const series = (w.series && w.series.length) ? w.series : [{ label: 'Registos', agg: 'count' }];
+    // categorias manuais: cada categoria substitui {c} no campo das séries (ex.: temas c1..c11 × sexo)
+    if (!w.groupBy && w.categories && w.categories.length) {
+      const cats = w.categories.filter(c => c && c.key);
+      return {
+        labels: cats.map(c => c.label || c.key),
+        datasets: series.map((s, i) => ({ label: s.label || W.AGGS[s.agg], color: s.color || U.palette[i % U.palette.length],
+          data: cats.map(c => { const v = DS.aggregate(rows, s.agg, (s.field || '').split('{c}').join(c.key)); return v == null ? null : +(+v).toFixed(2); }) }))
+      };
+    }
     if (!w.groupBy) {
       return { labels: series.map(s => s.label || DS.fieldLabel(w.layer, s.field)), datasets: [{ label: w.title || 'Valor', data: series.map(s => { const v = DS.aggregate(rows, s.agg, s.field); return v == null ? null : +(+v).toFixed(2); }), colors: series.map((s, i) => s.color || U.palette[i % U.palette.length]) }], perCategory: true };
     }
@@ -235,13 +244,14 @@
       }
     }
     const labels = keys.map(k => DS.labelForGroup(w.layer, w.groupBy, k, g.isDate, w.dateBin));
-    if (others) labels.push('Outros');
+    const rawKeys = keys.slice();
+    if (others) { labels.push('Outros'); rawKeys.push(null); }
     const datasets = series.map((s, i) => {
       const data = keys.map(k => { const v = val(k, s); return v == null ? null : +(+v).toFixed(2); });
       if (others) data.push(others[i]);
       return { label: s.label || DS.fieldLabel(w.layer, s.field) || W.AGGS[s.agg], data, color: s.color || U.palette[i % U.palette.length] };
     });
-    return { labels, datasets };
+    return { labels, datasets, keys: rawKeys };
   };
 
   /* configuração Chart.js (usada no ecrã e no relatório PDF) */
@@ -251,13 +261,17 @@
     const horiz = t === 'hbar' || t === 'hstacked';
     const stacked = t === 'stacked' || t === 'hstacked';
     const kind = round ? t : (t === 'line' || t === 'area') ? 'line' : 'bar';
+    const sel = !exportMode && d.keys ? DS.crossFor(w.id) : null;
+    const selIdx = sel ? d.keys.indexOf(String(sel.value)) : -1;
+    const fade = (c, j) => (selIdx < 0 || j === selIdx) ? c : hexA(c, 0.25);
     const ds = d.datasets.map((s) => {
       const perCat = round || d.perCategory;
-      const cols = s.colors || (perCat ? d.labels.map((_, j) => U.palette[j % U.palette.length]) : s.color);
+      let cols = s.colors || (perCat ? d.labels.map((_, j) => U.palette[j % U.palette.length]) : s.color);
+      if (selIdx >= 0 && kind !== 'line') cols = d.labels.map((_, j) => fade(Array.isArray(cols) ? cols[j] : cols, j));
       return {
         label: s.label, data: s.data, backgroundColor: kind === 'line' ? hexA(s.color, t === 'area' ? 0.18 : 0) : cols,
         borderColor: kind === 'line' ? s.color : (round ? '#fff' : cols), borderWidth: kind === 'line' ? 2.5 : (round ? 2 : 0),
-        fill: t === 'area', tension: 0.3, pointRadius: kind === 'line' ? 3 : 0, borderRadius: kind === 'bar' ? 4 : 0, maxBarThickness: 46
+        fill: t === 'area', tension: 0.3, pointRadius: kind === 'line' ? (selIdx >= 0 ? d.labels.map((_, j) => j === selIdx ? 7 : 2) : 3) : 0, borderRadius: kind === 'bar' ? 4 : 0, maxBarThickness: 46
       };
     });
     const fmt = v => U.fmtNumber(v);
@@ -276,15 +290,33 @@
     return { type: kind, data: { labels: d.labels, datasets: ds }, options: opts };
   };
 
+  W.clickable = (w) => !!(w.groupBy && w.crossFilter !== false && typeof W.onCrossFilter === 'function' && !w._expanded);
+
   function chart(el, w) {
     const body = frame(el, w, null, true);
-    let inst = null;
+    let inst = null, lastData = null;
+    if (W.clickable(w)) el.classList.add('is-clickable');
     function update() {
       if (noLayer(body, w)) return;
       if (!global.Chart) { body.innerHTML = '<div class="w-empty">Biblioteca de gráficos indisponível (sem internet?)</div>'; return; }
       const d = W.chartData(w);
       if (!d.labels.length) { if (inst) { inst.destroy(); inst = null; } body.innerHTML = '<div class="w-empty">Sem dados para os filtros seleccionados</div>'; return; }
       const cfg = W.chartConfig(w, d);
+      lastData = d;
+      if (W.clickable(w)) {
+        cfg.options.onClick = (evt, els, ch) => {
+          const round = ch.config.type === 'pie' || ch.config.type === 'doughnut';
+          const hit = round ? els : ch.getElementsAtEventForMode(evt, 'index', { intersect: false }, true);
+          if (!hit || !hit.length) return;
+          const key = lastData.keys[hit[0].index];
+          if (key == null) return; // "Outros"
+          const cur = DS.crossFor(w.id);
+          DS.setCross({ id: w.id, layer: w.layer, key: w.groupBy, value: cur && cur.value === key ? null : key, dateBin: w.dateBin, splitMulti: w.splitMulti !== false,
+            label: w.title || DS.fieldLabel(w.layer, w.groupBy), valueLabel: lastData.labels[hit[0].index] });
+          W.onCrossFilter();
+        };
+        cfg.options.onHover = (evt, els) => { const c = evt.native && evt.native.target; if (c) c.style.cursor = els.length ? 'pointer' : 'default'; };
+      }
       let canvas = body.querySelector('canvas');
       if (!canvas) { body.innerHTML = '<div class="chart-box" style="height:' + (+w.height || 300) + 'px"><canvas></canvas></div>'; canvas = body.querySelector('canvas'); }
       if (inst && inst.config.type === cfg.type) { inst.data.labels = cfg.data.labels; inst.data.datasets = cfg.data.datasets; inst.options = cfg.options; inst.update(); }

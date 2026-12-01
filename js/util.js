@@ -125,6 +125,18 @@
     });
   };
 
+  /* completa configurações antigas com os valores novos (sem apagar personalizações) */
+  U.migrateConfig = function (cfg) {
+    if (!cfg || !cfg.site) return cfg;
+    const s = cfg.site, OLD = 'assets/logo.svg', EMB = 'assets/emblema.png';
+    if (!s.logo || s.logo === OLD) s.logo = EMB;
+    if (!s.favicon || s.favicon === OLD) s.favicon = 'assets/favicon.png';
+    if (!s.reportLogo) s.reportLogo = EMB;
+    if (!s.developedBy) s.developedBy = { show: true, text: 'Desenvolvido por:', logo: 'assets/logo-mrv.png', link: '' };
+    (cfg.tabs || []).forEach(t => (t.widgets || []).forEach(w => { if (w.type === 'image' && w.src === OLD) { w.src = EMB; if (/Substitua esta imagem/.test(w.caption || '')) w.caption = 'República de Moçambique'; } }));
+    return cfg;
+  };
+
   U.palette = ['#2E7D5B', '#E0A526', '#3A6EA5', '#C8553D', '#7B5EA7', '#4BA3A3', '#8C6D46', '#D17FA8', '#6B8E23', '#5C6B7A', '#F28C28', '#1F4E79'];
 
   global.U = U;

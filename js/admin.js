@@ -336,10 +336,13 @@
             fld('Máx. de categorias (resto = "Outros")', tInput(w, 'limit', { type: 'number', placeholder: 'todas', onChange: upd }))));
           box.appendChild(chk('Separar valores múltiplos (ex.: "Milho,Feijão" conta em ambas)', Object.assign(w, { splitMulti: w.splitMulti !== false }), 'splitMulti', upd));
         }
-        box.appendChild(fld('Séries (o que medir)', seriesEditor(w, upd), w.groupBy ? 'Várias séries = barras agrupadas/empilhadas ou várias linhas.' : 'Sem agrupamento, cada série torna-se uma barra/fatia (ex.: Homens, Mulheres, Jovens).'));
+        if (!w.groupBy) box.appendChild(fld('Categorias manuais (opcional)', categoriesEditor(w, () => { rebuild(); }),
+          'Use para cruzar grupos de campos, ex.: temas de formação × sexo. Cada categoria tem um código (ex.: <code>c1</code>) que substitui <code>{c}</code> no campo das séries (ex.: <code>{c}_h</code>, <code>{c}_m</code>).'));
+        box.appendChild(fld('Séries (o que medir)', seriesEditor(w, upd), w.groupBy ? 'Várias séries = barras agrupadas/empilhadas ou várias linhas.' : (w.categories && w.categories.length ? 'Uma série por grupo (ex.: Homens = <code>{c}_h</code>).' : 'Sem agrupamento, cada série torna-se uma barra/fatia (ex.: Homens, Mulheres, Jovens). Use as opções Σ para somas por sexo.')));
         const lg = h('input', { type: 'checkbox', checked: w.showLegend !== false && (w.showLegend || ['pie', 'doughnut'].includes(w.chartType) || (w.series || []).length > 1) });
         lg.onchange = () => { w.showLegend = lg.checked; upd(); };
         box.appendChild(h('label', { class: 'chk' }, lg, 'Mostrar legenda'));
+        if (w.groupBy) { const cf = h('input', { type: 'checkbox', checked: w.crossFilter !== false }); cf.onchange = () => { w.crossFilter = cf.checked; }; box.appendChild(h('label', { class: 'chk' }, cf, 'Clicar neste gráfico filtra os outros gráficos, indicadores, tabelas e mapas')); }
         box.appendChild(fld('Condições (filtrar registos)', whereEditor(w, upd)));
         break;
       }
@@ -400,12 +403,40 @@
         col.oninput = () => { s.color = col.value; onChange(); };
         list.appendChild(h('div', { class: 'sub-row' }, lab,
           sel(Object.entries(W.AGGS), s.agg || 'count', v => { s.agg = v; draw(); onChange(); }, { class: 'mini' }),
+          s.agg && s.agg !== 'count' && !w.groupBy && w.categories && w.categories.length ? (() => { const t = h('input', { type: 'text', class: 'mini', value: s.field || '', placeholder: 'ex.: {c}_h' }); t.oninput = () => { s.field = t.value.trim(); onChange(); }; return t; })() :
           s.agg && s.agg !== 'count' ? sel(fieldOpts(w.layer, s.agg === 'distinct' ? null : numericF, '— campo —'), s.field, v => { s.field = v; if (!s.label || s.label === 'Registos') { s.label = DS.fieldLabel(w.layer, v); lab.value = s.label; } onChange(); }, { class: 'mini' }) : h('span', { class: 'help', text: 'conta registos' }),
           col,
           h('button', { class: 'ibtn', text: '✕', title: 'Remover série', onclick: () => { if (w.series.length > 1) { w.series.splice(i, 1); draw(); onChange(); } } })));
       });
       box.appendChild(list);
       box.appendChild(h('button', { class: 'btn', text: '+ Série', onclick: () => { w.series.push({ label: '', agg: 'sum', field: '' }); draw(); } }));
+    }
+    draw();
+    return box;
+  }
+
+  function categoriesEditor(w, onChange) {
+    if (!w.categories) w.categories = [];
+    const box = h('div');
+    function draw() {
+      box.innerHTML = '';
+      const list = h('div', { class: 'sub-list' });
+      w.categories.forEach((c, i) => {
+        const lab = h('input', { type: 'text', class: 'mini', value: c.label || '', placeholder: 'Nome (ex.: SAN / nutrição)' });
+        const key = h('input', { type: 'text', class: 'mini', value: c.key || '', placeholder: 'código (ex.: c1)' });
+        lab.oninput = () => { c.label = lab.value; }; lab.onchange = onChange;
+        key.oninput = () => { c.key = key.value.trim(); }; key.onchange = onChange;
+        list.appendChild(h('div', { class: 'sub-row' }, lab, key,
+          h('button', { class: 'ibtn', text: '↑', onclick: () => { if (i) { move(w.categories, i, i - 1); onChange(); } } }),
+          h('button', { class: 'ibtn', text: '✕', onclick: () => { w.categories.splice(i, 1); onChange(); } })));
+      });
+      box.appendChild(list);
+      box.appendChild(h('div', { class: 'row' },
+        h('button', { class: 'btn', text: '+ Categoria', onclick: () => { w.categories.push({ label: '', key: '' }); draw(); } }),
+        h('button', { class: 'btn', text: 'Séries por sexo ({c}_h, {c}_m, {c}_jh, {c}_jm)', onclick: () => {
+          w.series = [['Homens (+35)', '{c}_h', '#1F4E79'], ['Mulheres (+35)', '{c}_m', '#B5446E'], ['Jovens homens', '{c}_jh', '#5B9BD5'], ['Jovens mulheres', '{c}_jm', '#E89BB8']].map(x => ({ label: x[0], agg: 'sum', field: x[1], color: x[2] }));
+          onChange();
+        } })));
     }
     draw();
     return box;
@@ -486,6 +517,12 @@
       fld('Subtítulo', tInput(s, 'subtitle', { onChange: c })),
       fld('Logótipo', imagePicker(s, 'logo', c, 400)),
       fld('Ícone do separador do navegador (favicon)', imagePicker(s, 'favicon', c, 128))));
+    const d = s.developedBy = s.developedBy || { show: true, text: 'Desenvolvido por:', logo: '' };
+    body.appendChild(card('Rodapé — "Desenvolvido por"', 'Aparece no canto inferior esquerdo do dashboard (não entra no relatório PDF).',
+      chk('Mostrar', d, 'show', c, false),
+      row(fld('Texto', tInput(d, 'text', { onChange: c })), fld('Ligação ao clicar no logótipo (opcional)', tInput(d, 'link', { type: 'url', placeholder: 'https://…', onChange: c }))),
+      fld('Logótipo', imagePicker(d, 'logo', c, 500))));
+    body.appendChild(card('Relatório PDF', 'Logótipo que aparece na capa do relatório.', fld('Logótipo do relatório', imagePicker(s, 'reportLogo', c, 600))));
     body.appendChild(card('Cores', 'As cores aplicam-se ao cabeçalho, indicadores e realces.',
       row(fld('Cor principal', colorIn(s, 'primaryColor', '#1F5C45', c)), fld('Cor de destaque', colorIn(s, 'accentColor', '#E0A526', c)), fld('Fundo da página', colorIn(s, 'background', '#F4F1EA', c)))));
     body.appendChild(card('Rodapé e opções', null,
@@ -561,8 +598,14 @@
 
     const file = h('input', { type: 'file', accept: '.json,.zip', style: { display: 'none' } });
     file.onchange = async () => { const f = file.files[0]; if (f) await restoreFile(f); file.value = ''; };
+    const tabFile = h('input', { type: 'file', accept: '.json,.zip', style: { display: 'none' } });
+    tabFile.onchange = async () => { const f = tabFile.files[0]; if (f) await importTabs(f); tabFile.value = ''; };
     body.appendChild(card('Restaurar', 'Carregue um ficheiro de backup (.json ou .zip). A versão actual é guardada antes num ponto de restauro.',
-      h('button', { class: 'btn', text: '⬆ Restaurar de ficheiro…', onclick: () => file.click() }), file));
+      h('div', { class: 'row' },
+        h('button', { class: 'btn', text: '⬆ Restaurar tudo de ficheiro…', onclick: () => file.click() }),
+        h('button', { class: 'btn', text: '⬆ Importar só algumas abas…', onclick: () => tabFile.click() })),
+      h('p', { class: 'help', html: '<b>Importar só algumas abas</b> mantém tudo o resto (textos, cores, outras abas) e apenas acrescenta ou substitui as abas que escolher — útil para aplicar actualizações sem perder as suas personalizações.' }),
+      file, tabFile));
 
     const list = snaps();
     const tb = h('table', { class: 'list-table' }, h('tbody', null, list.length ? list.map((s, i) => h('tr', null,
@@ -606,6 +649,32 @@
     zip.file('LEIA-ME.txt', 'Backup do dashboard (' + new Date().toLocaleString('pt-PT') + ')\n\n- config.json: configuração completa do site. Para restaurar: Gestão > Backup > Restaurar de ficheiro (pode usar este .zip directamente), ou substitua o config.json no repositório.\n- assets/: imagens usadas pelo site.\n- dados/: dados de todas as tabelas no momento do backup (fonte: ' + (DS.source === 'mock' ? 'dados fictícios' : 'ArcGIS Online') + ').\n');
     const blob = await zip.generateAsync({ type: 'blob' });
     U.download('backup-dashboard-' + U.stamp() + '.zip', blob);
+  }
+
+  async function readCfgFile(f) {
+    if (/\.zip$/i.test(f.name)) { const zip = await JSZip.loadAsync(f); const cf = zip.file('config.json'); if (!cf) throw new Error('O .zip não contém config.json'); return JSON.parse(await cf.async('string')); }
+    const txt = await f.text();
+    // aceita também js/config-default.js
+    return JSON.parse(txt.trim().startsWith('{') ? txt : txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+  }
+
+  async function importTabs(f) {
+    let src;
+    try { src = await readCfgFile(f); if (!src.tabs) throw new Error('Ficheiro sem abas'); }
+    catch (e) { return U.toast('Erro ao ler ficheiro: ' + e.message, 'err'); }
+    const checks = src.tabs.map(t => {
+      const exists = CFG.tabs.some(x => x.id === t.id);
+      const c = h('input', { type: 'checkbox' });
+      return { t, c, el: h('label', { class: 'chk' }, c, (t.icon || '') + ' ' + t.title + '  ', h('span', { class: 'pill ' + (exists ? 'warn' : 'ok'), text: exists ? 'substitui a aba actual' : 'aba nova' }), h('span', { class: 'help', text: '  ' + (t.widgets || []).length + ' widgets' })) };
+    });
+    modal('Importar abas de "' + f.name + '"', [h('p', { class: 'help', text: 'Escolha as abas a importar. As restantes abas e definições do site não são alteradas.' }), checks.map(x => x.el)], [
+      { label: 'Cancelar', onClick: closeModal },
+      { label: 'Importar seleccionadas', cls: 'primary', onClick: () => {
+        const sel = checks.filter(x => x.c.checked); if (!sel.length) return U.toast('Seleccione pelo menos uma aba', 'warn');
+        snapshot('Antes de importar abas de ' + f.name);
+        change(() => sel.forEach(({ t }) => { const i = CFG.tabs.findIndex(x => x.id === t.id); if (i >= 0) CFG.tabs[i] = U.clone(t); else CFG.tabs.push(U.clone(t)); }));
+        closeModal(); U.toast(sel.length + ' aba(s) importada(s) — reveja e publique');
+      } }]);
   }
 
   async function restoreFile(f) {
@@ -717,6 +786,7 @@
     if (draft && PUB.updatedAt && draft.updatedAt && draft.updatedAt < PUB.updatedAt && strip(draft) !== strip(PUB)) {
       if (!confirm('Existe um rascunho local mais antigo do que a versão publicada. Continuar com o rascunho? (Cancelar = usar a versão publicada; o rascunho fica num ponto de restauro)')) { CFG = draft; snapshot('Rascunho antigo'); draft = null; }
     }
+    U.migrateConfig(PUB); if (draft) U.migrateConfig(draft);
     CFG = U.clone(draft || PUB);
 
     const hash = (PUB.admin || {}).passwordHash || (CFG.admin || {}).passwordHash;

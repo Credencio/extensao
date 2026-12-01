@@ -39,6 +39,13 @@
     U.$('#brand').innerHTML = (s.logo ? '<img src="' + U.esc(s.logo) + '" alt="">' : '') + '<div><h1>' + U.esc(s.title || '') + '</h1>' + (s.subtitle ? '<p>' + U.esc(s.subtitle) + '</p>' : '') + '</div>';
     badge();
     U.$('#footer-text').innerHTML = U.sanitizeHtml(s.footerText || '');
+    const d = s.developedBy || {}, dev = U.$('#dev-by');
+    if (d.show === false || (!d.text && !d.logo)) dev.hidden = true;
+    else {
+      dev.hidden = false;
+      const img = d.logo ? '<img src="' + U.esc(d.logo) + '" alt="' + U.esc(d.alt || 'Logótipo') + '">' : '';
+      dev.innerHTML = (d.text ? '<span>' + U.esc(d.text) + '</span>' : '') + (d.link ? '<a href="' + U.esc(d.link) + '" target="_blank" rel="noopener">' + img + '</a>' : img);
+    }
   }
 
   function badge() {
@@ -67,12 +74,12 @@
     const fields = (fc.fields || []).filter(f => DS.layers[DS.rootId].fieldMap[f.field]);
     bar.innerHTML = fields.map(f => '<label><span>' + U.esc(f.label || DS.fieldLabel(DS.rootId, f.field)) + '</span><select data-f="' + U.esc(f.field) + '"></select></label>').join('') +
       (fc.dateField && DS.layers[DS.rootId].fieldMap[fc.dateField] ? '<label><span>De</span><input type="date" data-d="from"></label><label><span>Até</span><input type="date" data-d="to"></label>' : '') +
-      '<button class="btn-ghost" id="f-clear">Limpar filtros</button>';
+      '<button class="btn-ghost" id="f-clear">Limpar filtros</button><span class="f-tip">💡 Clique numa barra ou fatia de um gráfico para filtrar os restantes</span>';
     DS.filters.__dateField = fc.dateField;
     fillSelects();
     U.$$('select', bar).forEach(s => s.addEventListener('change', () => { DS.filters[s.dataset.f] = s.value ? [s.value] : []; fillSelects(); refreshWidgets(); }));
     U.$$('input[type=date]', bar).forEach(i => i.addEventListener('change', () => { DS.filters[i.dataset.d === 'from' ? '__from' : '__to'] = i.value ? new Date(i.value + 'T00:00:00').getTime() : null; refreshWidgets(); }));
-    U.$('#f-clear').addEventListener('click', () => { Object.keys(DS.filters).forEach(k => { if (k !== '__dateField') delete DS.filters[k]; }); U.$$('input[type=date]', bar).forEach(i => { i.value = ''; }); fillSelects(); refreshWidgets(); });
+    U.$('#f-clear').addEventListener('click', () => { DS.removeCross(); Object.keys(DS.filters).forEach(k => { if (k !== '__dateField') delete DS.filters[k]; }); U.$$('input[type=date]', bar).forEach(i => { i.value = ''; }); fillSelects(); refreshWidgets(); });
   }
 
   // opções dependentes: cada lista mostra apenas valores compatíveis com os outros filtros
@@ -107,14 +114,26 @@
       if (w.hidden) return;
       const cell = document.createElement('section');
       cell.style.gridColumn = 'span ' + Math.min(12, Math.max(1, +w.width || 12));
-      cell.dataset.wid = w.id;
+      cell.dataset.wid = w.id; cell.dataset.type = w.type; cell.dataset.w = Math.min(12, Math.max(1, +w.width || 12));
       grid.appendChild(cell);
       instances.push(Widgets.render(cell, w));
     });
     if (!(tab.widgets || []).length) grid.innerHTML += '<div class="w-empty big">Esta aba ainda não tem conteúdo.</div>';
   }
 
-  function refreshWidgets() { instances.forEach(i => i.update && i.update()); }
+  function refreshWidgets() { DS.invalidateCross(); crossChips(); instances.forEach(i => i.update && i.update()); }
+
+  /* selecções feitas ao clicar nos gráficos */
+  function crossChips() {
+    const bar = U.$('#cross-bar'); if (!bar) return;
+    if (!DS.cross.length) { bar.hidden = true; bar.innerHTML = ''; return; }
+    bar.hidden = false;
+    bar.innerHTML = '<span class="cb-label">Seleccionado nos gráficos:</span>' + DS.cross.map(c => '<button class="chip" data-id="' + U.esc(c.id) + '" title="Remover"><b>' + U.esc(c.label) + ':</b> ' + U.esc(c.valueLabel) + ' <span>✕</span></button>').join('') +
+      (DS.cross.length > 1 ? '<button class="btn-ghost" data-all>Limpar selecções</button>' : '');
+    U.$$('.chip', bar).forEach(b => b.addEventListener('click', () => { DS.removeCross(b.dataset.id); refreshWidgets(); }));
+    const all = U.$('[data-all]', bar); if (all) all.addEventListener('click', () => { DS.removeCross(); refreshWidgets(); });
+  }
+  Widgets.onCrossFilter = () => refreshWidgets();
 
   async function reloadData() {
     U.$('#btn-refresh').classList.add('spin');
@@ -129,6 +148,7 @@
       U.$('#content').innerHTML = '<div class="w-empty big">Não foi possível carregar a configuração (config.json).<br>' + U.esc(e.message) + '</div>';
       return;
     }
+    U.migrateConfig(CFG);
     applyTheme(CFG.site || {});
     header(); nav();
     const key = JSON.stringify([CFG.dataSource, CFG.layers]);

@@ -29,6 +29,7 @@
     Object.keys(F).forEach(k => { if (!k.startsWith('__') && F[k] && F[k].length) out.push(DS.fieldLabel(root, k) + ': ' + F[k].map(v => DS.display(root, k, v)).join(', ')); });
     if (F.__from) out.push('De: ' + U.fmtDate(F.__from));
     if (F.__to) out.push('Até: ' + U.fmtDate(F.__to));
+    (DS.cross || []).forEach(c => out.push(c.label + ': ' + c.valueLabel));
     return out;
   }
   function progress(msg) {
@@ -218,14 +219,15 @@
 
       /* --- capa --- */
       page = doc.addPage([PW, PH]);
-      page.drawRectangle({ x: 0, y: PH - 230, width: PW, height: 230, color: prim });
-      page.drawRectangle({ x: M, y: PH - 236, width: 80, height: 6, color: acc });
-      let tx = M;
-      if (cfg.site.logo) { const r = await rasterize(cfg.site.logo, 240); const im = r && await embedPng(r.url); if (im) { const s = 64 / Math.max(im.width, im.height); page.drawImage(im, { x: M, y: PH - 120, width: im.width * s, height: im.height * s }); tx = M; } }
-      y = PH - 140;
+      page.drawRectangle({ x: 0, y: PH - 250, width: PW, height: 250, color: prim });
+      page.drawRectangle({ x: M, y: PH - 256, width: 80, height: 6, color: acc });
+      const tx = M;
+      const repLogo = cfg.site.reportLogo || cfg.site.logo; // só o emblema na capa
+      if (repLogo) { const r = await rasterize(repLogo, 400); const im = r && await embedPng(r.url); if (im) { const sc = 96 / im.height; page.drawImage(im, { x: M, y: PH - 30 - 96, width: im.width * sc, height: 96 }); } }
+      y = PH - 160;
       wrap(cfg.site.title || 'Relatório', FB, 24, CW).forEach(l => { page.drawText(l, { x: tx, y, size: 24, font: FB, color: rgb(1, 1, 1) }); y -= 30; });
       wrap(cfg.site.subtitle || '', F, 11, CW).forEach(l => { page.drawText(l, { x: tx, y: y + 6, size: 11, font: F, color: rgb(0.9, 0.95, 0.92) }); y -= 15; });
-      y = PH - 270;
+      y = PH - 290;
       text('Relatório geral', { size: 16, bold: true });
       y -= 4;
       const meta = [['Gerado em', new Date().toLocaleString('pt-PT')], ['Fonte dos dados', DS.source === 'mock' ? 'Dados fictícios (demonstração)' : 'ArcGIS Online (Survey123)'], ['Filtros aplicados', filtersText().join(' | ') || 'Nenhum — todos os registos']];
@@ -258,16 +260,17 @@
           const w = ws[i];
           if (w.type === 'kpi') { // grelha de indicadores (até 4 por linha)
             const group = []; while (i < ws.length && ws[i].type === 'kpi') group.push(ws[i++]);
-            for (let k = 0; k < group.length; k += 4) {
-              const rowW = group.slice(k, k + 4), gap = 8, bw = (CW - gap * (rowW.length - 1)) / rowW.length, bh = 54;
+            const per = group.every(g => (+g.width || 3) <= 2) || group.length === 6 ? 6 : 4;
+            for (let k = 0; k < group.length; k += per) {
+              const rowW = group.slice(k, k + per), gap = 6, bw = (CW - gap * (rowW.length - 1)) / rowW.length, bh = 54, vs = per === 6 ? 13 : 17;
               ensure(bh + 8);
               rowW.forEach((kw, j) => {
                 const x = M + j * (bw + gap);
                 page.drawRectangle({ x, y: y - bh, width: bw, height: bh, color: rgb(0.975, 0.97, 0.955), borderColor: line, borderWidth: 0.8 });
                 page.drawRectangle({ x, y: y - bh, width: 3, height: bh, color: kw.color ? rgb.apply(null, hexRgb(kw.color)) : prim });
                 const v = DS.layers[kw.layer] ? W.kpiText(kw, W.kpiValue(kw)) : '—';
-                page.drawText(fit(v, FB, 17, bw - 16), { x: x + 10, y: y - 25, size: 17, font: FB, color: kw.color ? rgb.apply(null, hexRgb(kw.color)) : prim });
-                wrap(kw.title || '', F, 8, bw - 16).slice(0, 2).forEach((l, n) => page.drawText(l, { x: x + 10, y: y - 37 - n * 9.5, size: 8, font: F, color: muted }));
+                page.drawText(fit(v, FB, vs, bw - 14), { x: x + 9, y: y - 24, size: vs, font: FB, color: kw.color ? rgb.apply(null, hexRgb(kw.color)) : prim });
+                wrap(kw.title || '', F, per === 6 ? 7 : 8, bw - 14).slice(0, 2).forEach((l, n) => page.drawText(l, { x: x + 9, y: y - 36 - n * 8.5, size: per === 6 ? 7 : 8, font: F, color: muted }));
               });
               y -= bh + 10;
             }
@@ -287,28 +290,34 @@
           }
           // gráficos, mapas e imagens: lado a lado quando ambos ocupam metade ou menos
           const isVisual = (x) => x && (x.type === 'chart' || x.type === 'map' || x.type === 'image');
-          const half = (x) => isVisual(x) && (+x.width || 12) <= 6;
+          const wid = (x) => Math.min(12, +x.width || 12);
           if (isVisual(w)) {
-            const pair = half(w) && half(ws[i + 1]) ? [w, ws[i + 1]] : [w];
-            const gap = 14, bw = pair.length === 2 ? (CW - gap) / 2 : CW;
+            const nx = ws[i + 1];
+            const pair = isVisual(nx) && wid(w) < 12 && wid(nx) < 12 && wid(w) + wid(nx) <= 12 ? [w, nx] : [w];
+            const gap = 14, tot = pair.reduce((a, x) => a + wid(x), 0);
+            const bws = pair.length === 2 ? pair.map(x => (CW - gap) * wid(x) / tot) : [CW];
             const items = [];
-            for (const pw of pair) {
+            for (let j = 0; j < pair.length; j++) {
+              const pw = pair[j], bw = bws[j];
               let url = null, ar = 0.56;
-              if (pw.type === 'chart' && DS.layers[pw.layer]) { const round = pw.chartType === 'pie' || pw.chartType === 'doughnut'; ar = round ? 0.62 : (pair.length === 2 ? 0.72 : 0.5); const px = Math.round(bw * 1.6); url = await chartImage(pw, px, Math.round(px * ar)); }
+              const round = pw.chartType === 'pie' || pw.chartType === 'doughnut';
+              if (pw.type === 'chart' && DS.layers[pw.layer]) { ar = round ? (bw < CW * 0.45 ? 1 : 0.62) : (bw < CW * 0.6 ? 0.72 : 0.5); if (pw.height > 380 && !round) ar *= 1.25; const px = Math.round(bw * 1.8); url = await chartImage(pw, px, Math.round(px * ar)); }
               else if (pw.type === 'map' && DS.layers[pw.layer]) { ar = 0.62; url = await E.staticMap(pw, 1400, Math.round(1400 * ar)); }
               else if (pw.type === 'image' && pw.src) { const r = await rasterize(pw.src, 1400); if (r) { url = r.url; ar = Math.min(0.75, r.h / r.w); } }
-              items.push({ w: pw, img: url ? await embedPng(url) : null, ar });
+              items.push({ w: pw, img: url ? await embedPng(url) : null, ar, bw });
             }
             const titleH = Math.max(...items.map(it => (it.w.title ? 16 : 0) + (it.w.subtitle ? 11 : 0)));
-            const imgH = Math.max(...items.map(it => bw * it.ar));
+            const imgH = Math.max(...items.map(it => it.bw * it.ar));
             ensure(titleH + imgH + 14);
-            items.forEach((it, j) => {
-              const x = M + j * (bw + gap); let yy = y;
+            let x = M;
+            items.forEach((it) => {
+              const bw = it.bw; let yy = y;
               if (it.w.title) { page.drawText(fit(it.w.title, FB, 10.5, bw), { x, y: yy - 11, size: 10.5, font: FB, color: ink }); yy -= 16; }
               if (it.w.subtitle) { page.drawText(fit(it.w.subtitle, F, 8, bw), { x, y: yy - 8, size: 8, font: F, color: muted }); yy -= 11; }
               yy = y - titleH;
               if (it.img) page.drawImage(it.img, { x, y: yy - bw * it.ar, width: bw, height: bw * it.ar });
               else { page.drawRectangle({ x, y: yy - 40, width: bw, height: 40, borderColor: line, borderWidth: 0.8 }); page.drawText('Sem dados para os filtros seleccionados', { x: x + 10, y: yy - 24, size: 9, font: F, color: muted }); }
+              x += bw + gap;
             });
             y -= titleH + imgH + 16; i += pair.length; continue;
           }

@@ -50,6 +50,37 @@ Sem token, use *Descarregar config.json* e substitua o ficheiro no repositório 
 
 Há ainda **Desfazer** (Ctrl+Z) e **pré-visualização ao vivo** do rascunho.
 
+## Filtragem cruzada (clicar nos gráficos)
+
+Clicar numa barra, fatia ou ponto de linha de um gráfico selecciona essa categoria e filtra **todos** os outros
+gráficos, indicadores, tabelas e mapas — em todas as abas. A selecção atravessa as relações entre tabelas
+(`parentglobalid → globalid`): por exemplo, clicar em "Milho" no gráfico de culturas mostra apenas os diários,
+produtores, organizações e reclamações ligados aos mesmos diários.
+
+- O gráfico clicado continua a mostrar todas as categorias, com a seleccionada em destaque.
+- Pode combinar selecções de vários gráficos; aparecem numa barra amarela no topo, onde se removem com ✕.
+- Clicar outra vez na mesma categoria, ou em "Limpar filtros", remove a selecção.
+- O relatório PDF e o Excel respeitam as selecções activas.
+- Na gestão, cada gráfico tem a opção "Clicar neste gráfico filtra os outros" (ligada por omissão).
+
+## Desagregação por sexo e idade
+
+Os formulários registam participantes em quatro grupos: homens e mulheres com mais de 35 anos, e jovens homens e
+jovens mulheres (35 anos ou menos). O dashboard mostra estes quatro grupos e ainda somas automáticas
+(disponíveis na gestão com o símbolo **Σ**):
+
+- *Masculino total* = homens + jovens homens; *Feminino total* = mulheres + jovens mulheres; *Jovens total*;
+- somas de todos os temas de formação (C1–C11) por grupo, total e pessoas com deficiência.
+
+Nos gráficos sem agrupamento pode usar **Categorias manuais** para cruzar grupos de campos — por exemplo,
+temas de formação × sexo, com séries `{c}_h`, `{c}_m`, `{c}_jh`, `{c}_jm`.
+
+## Actualizar sem perder personalizações
+
+Ao receber uma nova versão: substitua todos os ficheiros **excepto** o `config.json` e o `js/config-default.js`
+(que contêm as suas personalizações). Depois, na gestão → *Backup e restauro* → **Importar só algumas abas…**,
+escolha o `config.json` da nova versão e importe apenas as abas que quer actualizar. Publique no fim.
+
 ## Dados e relações
 
 - O modo **Automático** lê o feature service; enquanto este não tiver registos, mostra **dados fictícios**

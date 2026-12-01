@@ -117,6 +117,8 @@
       source = 'mock';
     }
     build(schema, data, config.layers);
+    DS.buildDerived();
+    crossCache = new Map(); // mantém as selecções após actualizar os dados
     DS.source = source;
     DS.loadedAt = new Date();
     return DS;
@@ -133,10 +135,49 @@
     if (pre === 'root') return { row: row._root, field };
     return { row, field: key };
   }
-  DS.val = function (row, key) { const r = resolve(row, key); return r.row ? r.row[r.field] : undefined; };
+  DS.val = function (row, key) {
+    if (key && key.indexOf('+') > 0) { // soma de vários campos, ex.: "r2_h+r2_jh"
+      let sum = 0, any = false;
+      key.split('+').forEach(k => { const v = DS.val(row, k.trim()); if (v != null && v !== '' && !isNaN(v)) { sum += +v; any = true; } });
+      return any ? sum : null;
+    }
+    const r = resolve(row, key); return r.row ? r.row[r.field] : undefined;
+  };
+
+  /* ---------- campos derivados: somas por sexo e por grupo de temas ---------- */
+  const SEX = [['h', 'Homens (+35)'], ['m', 'Mulheres (+35)'], ['jh', 'Jovens homens (≤35)'], ['jm', 'Jovens mulheres (≤35)']];
+  DS.derived = {};
+  function buildDerived(l) {
+    const names = new Set(l.fields.map(f => f.name));
+    const prefixes = Array.from(new Set(l.fields.map(f => (f.name.match(/^(.+)_(h|m|jh|jm)$/) || [])[1]).filter(Boolean)))
+      .filter(p => SEX.every(([k]) => names.has(p + '_' + k)));
+    const out = [];
+    const alias = (p) => p.toUpperCase();
+    prefixes.forEach(p => {
+      out.push({ key: p + '_h+' + p + '_jh', label: 'Masculino total (' + alias(p) + ')' });
+      out.push({ key: p + '_m+' + p + '_jm', label: 'Feminino total (' + alias(p) + ')' });
+      out.push({ key: p + '_jh+' + p + '_jm', label: 'Jovens total (' + alias(p) + ')' });
+    });
+    // famílias de prefixos (ex.: c1..c11 = todos os temas de formação)
+    const fam = {};
+    prefixes.forEach(p => { const m = p.match(/^([a-z]+)\d+$/i); if (m) (fam[m[1]] = fam[m[1]] || []).push(p); });
+    Object.keys(fam).filter(f => fam[f].length > 1).forEach(f => {
+      const ps = fam[f].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+      const name = 'todos ' + f.toUpperCase() + ps[0].slice(f.length) + '–' + f.toUpperCase() + ps[ps.length - 1].slice(f.length);
+      const sum = (suf) => ps.filter(p => names.has(p + '_' + suf)).map(p => p + '_' + suf).join('+');
+      SEX.forEach(([k, lab]) => out.push({ key: sum(k), label: lab + ' — ' + name }));
+      out.push({ key: ps.map(p => p + '_h+' + p + '_jh').join('+'), label: 'Masculino total — ' + name });
+      out.push({ key: ps.map(p => p + '_m+' + p + '_jm').join('+'), label: 'Feminino total — ' + name });
+      if (sum('tot')) out.push({ key: sum('tot'), label: 'Total — ' + name });
+      if (sum('def')) out.push({ key: sum('def'), label: 'Pessoas com deficiência — ' + name });
+    });
+    DS.derived[l.id] = out;
+  }
+  DS.buildDerived = () => Object.values(DS.layers).forEach(buildDerived);
 
   DS.fieldDef = function (layerId, key) {
     const l = DS.layers[layerId]; if (!l || !key) return null;
+    if (key.indexOf('+') > 0) return { name: key, alias: DS.fieldLabel(layerId, key), type: 'esriFieldTypeDouble' };
     const i = key.indexOf(':');
     if (i < 0) return l.fieldMap[key] || null;
     const pre = key.slice(0, i), f = key.slice(i + 1);
@@ -144,7 +185,13 @@
     return target ? target.fieldMap[f] || null : null;
   };
 
-  DS.fieldLabel = function (layerId, key) { const d = DS.fieldDef(layerId, key); return d ? (d.alias || d.name) : (key || ''); };
+  DS.fieldLabel = function (layerId, key) {
+    if (key && key.indexOf('+') > 0) {
+      const dv = (DS.derived[layerId] || []).find(x => x.key === key);
+      return dv ? dv.label : key.split('+').map(k => DS.fieldLabel(layerId, k.trim())).join(' + ');
+    }
+    const d = DS.fieldDef(layerId, key); return d ? (d.alias || d.name) : (key || '');
+  };
 
   DS.isDate = (layerId, key) => { const d = DS.fieldDef(layerId, key); return !!d && d.type === 'esriFieldTypeDate'; };
 
@@ -173,6 +220,8 @@
         rt.fields.filter(ok).forEach(fd => out.push({ key: 'root:' + fd.name, label: '⇈ ' + (fd.alias || fd.name), type: fd.type, group: 'Raiz: ' + rt.label }));
       }
     }
+    const dfd = { type: 'esriFieldTypeDouble' };
+    if (!filterFn || filterFn(dfd)) (DS.derived[layerId] || []).forEach(d => out.push({ key: d.key, label: 'Σ ' + d.label, type: dfd.type, group: 'Somas por sexo / temas' }));
     return out;
   };
 
@@ -216,9 +265,10 @@
     return true;
   }
 
-  DS.rows = function (layerId, where, ignoreGlobal) {
+  DS.rows = function (layerId, where, ignoreGlobal, excludeCrossId) {
     const l = DS.layers[layerId]; if (!l) return [];
-    return l.rows.filter(r => (ignoreGlobal || passGlobal(r, layerId)) && passWhere(r, layerId, where));
+    const useCross = !ignoreGlobal && DS.cross.length;
+    return l.rows.filter(r => (ignoreGlobal || passGlobal(r, layerId)) && passWhere(r, layerId, where) && (!useCross || passCross(r, layerId, excludeCrossId)));
   };
 
   DS.distinct = function (layerId, key) {
@@ -239,24 +289,63 @@
     return rows.length;
   };
 
+  /* chaves de agrupamento de um registo (datas por mês/ano/dia, escolhas múltiplas separadas) */
+  DS.groupKeys = function (r, layerId, key, o, isDate) {
+    let v = DS.val(r, key);
+    if (v == null || v === '') return o.skipEmpty !== false ? [] : ['(vazio)'];
+    if (isDate) { const d = new Date(v); return [o.dateBin === 'year' ? String(d.getFullYear()) : o.dateBin === 'day' ? d.toISOString().slice(0, 10) : U.monthKey(v)]; }
+    if (o.splitMulti && typeof v === 'string' && v.includes(',')) return v.split(',').map(x => x.trim()).filter(Boolean);
+    return [String(v)];
+  };
+
   DS.group = function (rows, layerId, key, opts) {
     const o = opts || {};
     const m = new Map();
     const isDate = DS.isDate(layerId, key);
-    rows.forEach(r => {
-      let v = DS.val(r, key);
-      if (v == null || v === '') { if (o.skipEmpty !== false) return; v = '(vazio)'; }
-      let keys;
-      if (isDate) {
-        const d = new Date(v);
-        keys = [o.dateBin === 'year' ? String(d.getFullYear()) : o.dateBin === 'day' ? d.toISOString().slice(0, 10) : U.monthKey(v)];
-      } else if (o.splitMulti && typeof v === 'string' && v.includes(',')) {
-        keys = v.split(',').map(s => s.trim()).filter(Boolean);
-      } else keys = [String(v)];
-      keys.forEach(k => { if (!m.has(k)) m.set(k, []); m.get(k).push(r); });
-    });
+    rows.forEach(r => DS.groupKeys(r, layerId, key, o, isDate).forEach(k => { if (!m.has(k)) m.set(k, []); m.get(k).push(r); }));
     return { map: m, isDate };
   };
+
+  /* ---------- filtragem cruzada (clicar num gráfico filtra os outros) ----------
+     Cada selecção vale para a tabela onde foi feita e propaga-se pelas relações:
+     um registo passa se o seu antepassado comum com a tabela da selecção (ex.: o diário)
+     tiver pelo menos um registo seleccionado. */
+  DS.cross = [];        // [{ id, layer, key, value, dateBin, splitMulti, label, valueLabel }]
+  let crossCache = new Map();
+  DS.setCross = function (sel) {
+    DS.cross = DS.cross.filter(c => c.id !== sel.id);
+    if (sel.value != null) DS.cross.push(sel);
+    crossCache = new Map();
+  };
+  DS.removeCross = function (id) { DS.cross = id ? DS.cross.filter(c => c.id !== id) : []; crossCache = new Map(); };
+  DS.invalidateCross = () => { crossCache = new Map(); };
+  DS.crossFor = (id) => DS.cross.find(c => c.id === id) || null;
+
+  function chain(layerId) { const out = []; let l = DS.layers[layerId], g = 0; while (l && g++ < 10) { out.push(l.id); l = l.parentId != null ? DS.layers[l.parentId] : null; } return out; }
+  function lca(a, b) { const ca = chain(a), cb = new Set(chain(b)); return ca.find(x => cb.has(x)); }
+  function marked(c) {
+    if (crossCache.has(c)) return crossCache.get(c);
+    const set = new Set();
+    const isDate = DS.isDate(c.layer, c.key);
+    (DS.layers[c.layer] ? DS.layers[c.layer].rows : []).forEach(r => {
+      if (!passGlobal(r)) return;
+      if (DS.groupKeys(r, c.layer, c.key, { dateBin: c.dateBin, splitMulti: c.splitMulti }, isDate).includes(String(c.value))) {
+        let x = r, g = 0; while (x && g++ < 10) { set.add(x); x = x._parent; }
+      }
+    });
+    crossCache.set(c, set);
+    return set;
+  }
+  function passCross(row, layerId, excludeId) {
+    for (const c of DS.cross) {
+      if (c.id === excludeId) continue;
+      const L = lca(layerId, c.layer);
+      if (L == null) continue;
+      let x = row, g = 0; while (x && x._layer !== L && g++ < 10) x = x._parent;
+      if (!x || !marked(c).has(x)) return false;
+    }
+    return true;
+  }
 
   DS.labelForGroup = function (layerId, key, k, isDate, dateBin) {
     if (isDate) return (!dateBin || dateBin === 'month') ? U.monthLabel(k) : k;
