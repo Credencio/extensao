@@ -1,7 +1,7 @@
 /* Cópia embutida do config.json (usada quando o site é aberto sem servidor). Actualizada automaticamente ao publicar. */
 window.EMBEDDED_CONFIG = {
   "version": 1,
-  "updatedAt": "2026-11-24T14:05:32.088Z",
+  "updatedAt": "2026-12-01T07:23:44.335Z",
   "site": {
     "title": "Diário do Extensionista",
     "subtitle": "Painel de monitoria das actividades de extensão agrária",
@@ -81,6 +81,31 @@ window.EMBEDDED_CONFIG = {
     "path": "config.json"
   },
   "tabs": [
+    {
+      "id": "sobre",
+      "title": "Sobre",
+      "icon": "ℹ️",
+      "visible": true,
+      "widgets": [
+        {
+          "id": "w_ab1",
+          "type": "text",
+          "width": 7,
+          "title": "Sobre esta plataforma",
+          "html": "<p>O <b>Diário do Extensionista</b> é a ferramenta de registo diário das actividades dos extensionistas. Cada submissão pode incluir registos de produtores, organizações, CDR, reclamações e outros, que ficam ligados ao diário de origem.</p><p>Os dados são actualizados automaticamente a partir do ArcGIS Online.</p><ul><li>Fonte: Survey123 / ArcGIS Online</li><li>Actualização: automática</li></ul>"
+        },
+        {
+          "id": "w_ab2",
+          "type": "image",
+          "width": 5,
+          "title": "",
+          "src": "assets/logo.svg",
+          "caption": "Substitua esta imagem na área de gestão",
+          "height": 220,
+          "fit": "contain"
+        }
+      ]
+    },
     {
       "id": "visao",
       "title": "Visão geral",
@@ -681,31 +706,6 @@ window.EMBEDDED_CONFIG = {
             "parent:data_actividade"
           ],
           "pageSize": 10
-        }
-      ]
-    },
-    {
-      "id": "sobre",
-      "title": "Sobre",
-      "icon": "ℹ️",
-      "visible": true,
-      "widgets": [
-        {
-          "id": "w_ab1",
-          "type": "text",
-          "width": 7,
-          "title": "Sobre esta plataforma",
-          "html": "<p>O <b>Diário do Extensionista</b> é a ferramenta de registo diário das actividades dos extensionistas. Cada submissão pode incluir registos de produtores, organizações, CDR, reclamações e outros, que ficam ligados ao diário de origem.</p><p>Os dados são actualizados automaticamente a partir do ArcGIS Online.</p><ul><li>Fonte: Survey123 / ArcGIS Online</li><li>Actualização: automática</li></ul>"
-        },
-        {
-          "id": "w_ab2",
-          "type": "image",
-          "width": 5,
-          "title": "",
-          "src": "assets/logo.svg",
-          "caption": "Substitua esta imagem na área de gestão",
-          "height": 220,
-          "fit": "contain"
         }
       ]
     }
