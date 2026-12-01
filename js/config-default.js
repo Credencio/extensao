@@ -1,7 +1,7 @@
 /* Cópia embutida do config.json (usada quando o site é aberto sem servidor). Actualizada automaticamente ao publicar. */
 window.EMBEDDED_CONFIG = {
   "version": 1,
-  "updatedAt": "2026-12-01T07:54:57.300Z",
+  "updatedAt": "2026-12-01T07:55:04.029Z",
   "site": {
     "title": "Diário do Extensionista",
     "subtitle": "Painel de monitoria das actividades de extensão agrária",
