@@ -1,10 +1,10 @@
 /* Cópia embutida do config.json (usada quando o site é aberto sem servidor). Actualizada automaticamente ao publicar. */
 window.EMBEDDED_CONFIG = {
   "version": 1,
-  "updatedAt": "2026-12-01T07:53:38.873Z",
+  "updatedAt": "2026-12-01T07:54:57.300Z",
   "site": {
     "title": "Diário do Extensionista",
-    "subtitle": "Painel de monitoria das actividades de extensão agrária — DINAE",
+    "subtitle": "Painel de monitoria das actividades de extensão agrária",
     "logo": "assets/emblema.png",
     "favicon": "assets/favicon.png",
     "primaryColor": "#1F5C45",
@@ -18,7 +18,7 @@ window.EMBEDDED_CONFIG = {
       "show": true,
       "text": "Desenvolvido por:",
       "logo": "assets/logo-mrv.png",
-      "link": ""
+      "link": "https://fnds.gov.mz/mrv/"
     }
   },
   "admin": {
