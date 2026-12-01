@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const DS = window.DataStore, W = window.Widgets;
-  const K = { draft: 'dash_draft_config', snaps: 'dash_snapshots', auth: 'dash_admin_auth', token: 'dash_gh_token' };
+  const K = { base: 'dash_draft_base', draft: 'dash_draft_config', snaps: 'dash_snapshots', auth: 'dash_admin_auth', token: 'dash_gh_token' };
 
   let PUB = null, CFG = null, section = 'conteudo', selTab = null, lastUndoAt = 0, lastSaved = null;
   const undo = [];
@@ -76,10 +76,13 @@
 
   /* ---------- estado / rascunho ---------- */
   function strip(c) { const x = U.clone(c); delete x.updatedAt; return JSON.stringify(x); }
+  function hashStr(t) { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return String(h >>> 0) + ':' + t.length; }
+  // regista de que versão publicada nasceu o rascunho (para detectar versões novas do site)
+  function saveBase() { try { if (PUB) localStorage.setItem(K.base, hashStr(strip(PUB))); } catch (e) { /* */ } }
   function isDirty() { return PUB && strip(CFG) !== strip(PUB); }
 
   function saveDraft() {
-    try { localStorage.setItem(K.draft, JSON.stringify(CFG)); }
+    try { localStorage.setItem(K.draft, JSON.stringify(CFG)); saveBase(); }
     catch (e) { U.toast('Rascunho demasiado grande para o navegador (imagens?). Publique ou use imagens mais pequenas.', 'err'); }
     draftState();
     reloadPreview();
@@ -782,11 +785,20 @@
     let draft = null; try { draft = JSON.parse(localStorage.getItem(K.draft) || 'null'); } catch (e) { /* */ }
     if (!PUB && !draft) { document.body.innerHTML = '<p style="padding:40px">Não foi possível carregar config.json.</p>'; return; }
     if (!PUB) PUB = U.clone(draft);
-    // rascunho antigo de uma versão já ultrapassada pelo publicado?
-    if (draft && PUB.updatedAt && draft.updatedAt && draft.updatedAt < PUB.updatedAt && strip(draft) !== strip(PUB)) {
-      if (!confirm('Existe um rascunho local mais antigo do que a versão publicada. Continuar com o rascunho? (Cancelar = usar a versão publicada; o rascunho fica num ponto de restauro)')) { CFG = draft; snapshot('Rascunho antigo'); draft = null; }
-    }
     U.migrateConfig(PUB); if (draft) U.migrateConfig(draft);
+    // a versão publicada mudou desde que este rascunho foi criado? (ex.: novos ficheiros carregados no GitHub)
+    if (draft && strip(draft) !== strip(PUB)) {
+      const pubH = hashStr(strip(PUB)), baseH = localStorage.getItem(K.base);
+      if (baseH !== pubH) {
+        if (!baseH || hashStr(strip(draft)) === baseH) {
+          // rascunho sem alterações próprias (ou de uma versão antiga da plataforma): usa a versão publicada
+          CFG = draft; snapshot('Rascunho anterior (substituído pela versão publicada)'); draft = null;
+          setTimeout(() => U.toast('A versão publicada foi actualizada — o rascunho antigo foi guardado em Backup e restauro.', 'warn'), 800);
+        } else if (!confirm('A versão publicada do site mudou desde que começou a editar neste navegador.\n\nOK = continuar com o seu rascunho (mantém as suas alterações por publicar)\nCancelar = usar a nova versão publicada (o rascunho fica guardado em Backup e restauro)')) {
+          CFG = draft; snapshot('Rascunho anterior'); draft = null;
+        }
+      }
+    }
     CFG = U.clone(draft || PUB);
 
     const hash = (PUB.admin || {}).passwordHash || (CFG.admin || {}).passwordHash;
@@ -806,7 +818,7 @@
     document.documentElement.style.setProperty('--primary', CFG.site.primaryColor || '#1F5C45');
     U.$('#sec-body').innerHTML = '<div class="loading"><div class="spinner"></div>A carregar estrutura dos dados…</div>';
     await DS.load(CFG);
-    localStorage.setItem(K.draft, JSON.stringify(CFG));
+    localStorage.setItem(K.draft, JSON.stringify(CFG)); saveBase();
     lastSaved = JSON.stringify(CFG);
     if (localStorage.getItem('dash_hide_preview') === '1') U.$('#app').classList.add('no-preview');
     render();
