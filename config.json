@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": null,
+  "updatedAt": "2026-12-01T07:53:38.873Z",
   "site": {
     "title": "Diário do Extensionista",
     "subtitle": "Painel de monitoria das actividades de extensão agrária — DINAE",
@@ -81,12 +81,37 @@
     ]
   },
   "github": {
-    "owner": "",
-    "repo": "",
+    "owner": "Credencio",
+    "repo": "extensao",
     "branch": "main",
     "path": "config.json"
   },
   "tabs": [
+    {
+      "id": "sobre",
+      "title": "Sobre",
+      "icon": "ℹ️",
+      "visible": true,
+      "widgets": [
+        {
+          "id": "w_ab1",
+          "type": "text",
+          "width": 7,
+          "title": "Sobre esta plataforma",
+          "html": "<p>O <b>Diário do Extensionista</b> é a ferramenta de registo diário das actividades dos extensionistas. Cada submissão pode incluir registos de produtores, organizações, CDR, reclamações e outros, que ficam ligados ao diário de origem.</p><p>Os dados são actualizados automaticamente a partir do ArcGIS Online.</p><ul><li>Fonte: Survey123 / ArcGIS Online</li><li>Actualização: automática</li></ul>"
+        },
+        {
+          "id": "w_ab2",
+          "type": "image",
+          "width": 5,
+          "title": "",
+          "src": "assets/emblema.png",
+          "caption": "República de Moçambique",
+          "height": 220,
+          "fit": "contain"
+        }
+      ]
+    },
     {
       "id": "visao",
       "title": "Visão geral",
@@ -1321,31 +1346,6 @@
             "parent:data_actividade"
           ],
           "pageSize": 10
-        }
-      ]
-    },
-    {
-      "id": "sobre",
-      "title": "Sobre",
-      "icon": "ℹ️",
-      "visible": true,
-      "widgets": [
-        {
-          "id": "w_ab1",
-          "type": "text",
-          "width": 7,
-          "title": "Sobre esta plataforma",
-          "html": "<p>O <b>Diário do Extensionista</b> é a ferramenta de registo diário das actividades dos extensionistas. Cada submissão pode incluir registos de produtores, organizações, CDR, reclamações e outros, que ficam ligados ao diário de origem.</p><p>Os dados são actualizados automaticamente a partir do ArcGIS Online.</p><ul><li>Fonte: Survey123 / ArcGIS Online</li><li>Actualização: automática</li></ul>"
-        },
-        {
-          "id": "w_ab2",
-          "type": "image",
-          "width": 5,
-          "title": "",
-          "src": "assets/emblema.png",
-          "caption": "República de Moçambique",
-          "height": 220,
-          "fit": "contain"
         }
       ]
     }
